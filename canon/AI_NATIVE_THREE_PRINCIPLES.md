@@ -1,6 +1,6 @@
 # AI native 3대원칙 — CHU 정본
 
-2026-09-29 · `USER_PRIMARY` (원문 2026-09-27) · CHU 저장소로 가져옴
+2026-09-29 작성, 2026-12-03 권위 표기 정정 · 이 문서의 정리·표·해석은 `SECONDARY_AI` · 따옴표 안의 원칙 문장과 링크된 [`sources/`](sources/) 원문만 `USER_PRIMARY`
 
 ## 현재 표현 — 세 명제 (2026-10-20 `USER_PRIMARY` 재진술, 최우선)
 
@@ -27,7 +27,7 @@ AI 해석(`SECONDARY_AI`): "우죽 기술"은 "우주 기술(記述)"의 오타�
 
 ## 2026-09-27 원문 — 세 원칙
 
-**CHU는 이 세 원칙 위에 서는 하이퍼그래프 OS다.** 원칙 문장은 사용자 원문이고,
+2026-09-29 당시 표현으로는 CHU가 이 세 원칙 위에 서는 하이퍼그래프 OS였다. 현재는 그 OS를 CHU_OS라 부르고 CHU는 포괄 개념이다([구분](CHU_AND_CHU_OS.md)). 원칙 문장은 사용자 원문이고,
 "CHU OS에서의 뜻" 열은 AI가 CHU 설계에 옮긴 해석(`SECONDARY_AI`)이다.
 원문은 [`sources/`](sources/)에 바이트 그대로 복사했다 (출처: `HSWM/docs/canon/sources/`, HSWM `3ebb780`).
 

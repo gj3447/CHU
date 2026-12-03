@@ -48,8 +48,7 @@ CHU_OS는 이 철학을 컴퓨터에서 구체화하는 **특정 운영체제 �
 후속 [사용자 지시](sources/USER_PRIMARY_CHU_PHILOSOPHY_FIRST_2026-10-12.txt)는 철학을 먼저
 정리하고 CHU_OS를 별도 저장소로 두는 방향을 확정했다. 철학 v1.1은 v1의 인지 중심 설명을
 이번 포괄 범위에 맞게 정정한 판본이며, 구체적 정의 제안 전부가 사용자 승인된 공리라는 뜻은 아니다.
-CHU가 개념·이론의 정본을 맡고 CHU_OS가 구현을 맡는다. 기존 checkout에는 호환을 위한
-OS 파일이 남을 수 있다. 실제 이관·검증·소비자 전환 상태는
+CHU가 개념·이론의 정본을 맡고 CHU_OS가 구현을 맡는다. 2026-11-21에 OS 전용 경로를 CHU_OS로 넘기고 이 checkout에서 제거했다. 실제 이관·검증·소비자 전환 상태는
 [분리 기록](../docs/CHU_CHU_OS_REPOSITORY_SPLIT.md)을 따른다.
 
 공유 KG에서 조회한 `sym:Concept:computable_hyper_universe_(chu)`는 출처 없는 과거

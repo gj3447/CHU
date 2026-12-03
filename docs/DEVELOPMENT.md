@@ -100,7 +100,7 @@ The additional open-source CLI comparison, licenses and tested CHU recipes are i
 |---|---|---|
 | [uv](https://docs.astral.sh/uv/concepts/projects/sync/) | 0.12.3 | Environment and lock: `uv sync --locked`; `uv sync --locked --check --offline` |
 | [Cargo / Rust](https://doc.rust-lang.org/cargo/commands/cargo-test.html) | 1.97.1 | Native assertions: `cargo test --locked --offline`; static checks: `cargo clippy --locked --offline --all-targets -- -D warnings` |
-| [Lean](https://lean-lang.org/doc/reference/latest/Build-Tools-and-Distribution/Managing-Toolchains-with-Elan/) | 4.34.1 | `lean lean/CHU_WolframRewrite.lean`; all 11 files are individually registered |
+| [Lean](https://lean-lang.org/doc/reference/latest/Build-Tools-and-Distribution/Managing-Toolchains-with-Elan/) | 4.34.1 | `lean lean/CHU_WolframRewrite.lean`; all 11 files are individually registered; `axiom-ledger` compares every `axiom` and its dependent theorems with `lean/axioms.json` |
 | [RDFLib](https://github.com/RDFLib/rdflib) | 7.6.0 | RDF parsing/serialization and local SPARQL, exposed by `./chu query` / `export` |
 | [pySHACL](https://github.com/RDFLib/pySHACL) | 0.40.1 | `uv run --locked pyshacl -m -s dev/shapes.ttl -e dev/ontology.ttl dev/catalog.ttl` |
 | [Ruff](https://docs.astral.sh/ruff/linter/) | 0.16.9 | `uv run --locked ruff check .`; syntax/correctness checks on maintained Python paths |

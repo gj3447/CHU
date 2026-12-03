@@ -62,6 +62,11 @@
         "date": "2026-11-21",
         "source": "docs/CHU_CHU_OS_REPOSITORY_SPLIT.md",
         "change": "OS-only paths (os/, plan/, VM harness, storage experiment code) removed from this checkout after the CHU_OS handoff; owner:1 and the native entry now say so and the plan link points to CHU_OS. Source/task IDs, section anchors and writer rules preserved."
+      },
+      {
+        "date": "2026-12-03",
+        "source": "engineering/rules-remediation.graph.json",
+        "change": "owner:1 no longer carries the CHU_OS structure rules (kept in CHU_OS owner rules) and its section anchor follows the retitled heading. New owner:6 claim discipline is required by docs, research, canon and test. Source IDs owner:1..5 and writer rules preserved."
       }
     ]
   },
@@ -70,7 +75,7 @@
       "id": "owner:1",
       "type": "Source",
       "path": "docs/agent-rules/OWNER.md",
-      "section": "chu-정체성-사용자-정전-2026-09-29--최우선/@intro",
+      "section": "chu-정체성-사용자-정전-현재-기준-2026-10-12/@intro",
       "content_role": "owner-instruction"
     },
     {
@@ -99,6 +104,13 @@
       "type": "Source",
       "path": "docs/agent-rules/OWNER.md",
       "section": "usl-workspace-linking/@intro",
+      "content_role": "owner-instruction"
+    },
+    {
+      "id": "owner:6",
+      "type": "Source",
+      "path": "docs/agent-rules/OWNER.md",
+      "section": "claim-discipline/@intro",
       "content_role": "owner-instruction"
     },
     {
@@ -180,6 +192,26 @@
       "from": "task:graph",
       "type": "REQUIRES",
       "to": "owner:development"
+    },
+    {
+      "from": "task:docs",
+      "type": "REQUIRES",
+      "to": "owner:6"
+    },
+    {
+      "from": "task:research",
+      "type": "REQUIRES",
+      "to": "owner:6"
+    },
+    {
+      "from": "task:canon",
+      "type": "REQUIRES",
+      "to": "owner:6"
+    },
+    {
+      "from": "task:test",
+      "type": "REQUIRES",
+      "to": "owner:6"
     }
   ]
 }

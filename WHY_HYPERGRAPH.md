@@ -76,5 +76,6 @@ CHU는 이것을 **표현 선택 규칙**으로 쓴다: 같은 정보·같은 �
 
 - 사용자 주장(보편 최소 비용, 세 체계의 수렴진화)은 **정본 방향**이며 이 문서가 참이라고 증명하지 않는다.
   증명된 것은 §1 표 "확인된 범위"와 [3대원칙](canon/AI_NATIVE_THREE_PRINCIPLES.md) 증명 표까지다.
-- CHU를 Pratt의 Chu spaces, Tegmark CUH, Wolfram Ruliad와 **동일시하지 않는다** (HSWM 아키텍처 문서의 기존 경계 유지).
+- CHU를 Pratt의 Chu spaces, Tegmark CUH, Wolfram Ruliad와 **동일시하지 않는다** (HSWM 아키텍처 문서의 기존 경계 유지). 각각과의 관계는 [선행 개념](philosophy/PRIOR_ART.md)에 있다.
 - 수렴진화 주장을 시험하려면 각 체계의 출발 구조·선택 압력·비용 지표·대안 경로가 필요하다 — 계획 노드 **T07**.
+- 명제 Ⅰ의 판정 기준은 측정 전에 [CLAIMS](philosophy/CLAIMS.md#명제-Ⅰ-판정-기준-측정-전-고정)에 고정했다(2026-12-03). 측정은 아직 하지 않았다.

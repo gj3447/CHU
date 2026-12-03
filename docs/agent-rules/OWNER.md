@@ -1,23 +1,17 @@
-# CHU 정체성 (사용자 정전 2026-09-29 — 최우선)
+# CHU 정체성 (사용자 정전, 현재 기준 2026-10-12)
 
-**2026-10-12 후속 범위 명확화가 현재 작업에 우선한다.** CHU는 **Computable Hyper Universe**라는
+CHU는 **Computable Hyper Universe**라는
 포괄적 철학 개념이며 컴퓨터·인간의 뇌·우주를 포함하는 사용자 관점이다. 인지능력체·소프트웨어·OS로
 범위를 한정하지 않는다. CHU_OS는 그 관점을 컴퓨터에서 구현하는 특정 운영체제 프로젝트다.
 [현재 구분](../../canon/CHU_AND_CHU_OS.md)과
 [최신 사용자 원문](../../canon/sources/USER_PRIMARY_CHU_UNIVERSAL_SCOPE_2026-10-12.txt)을 보존한다.
 우주도 월드모델 CHU라는 관점은 사용자에게 귀속하며 실험 결과로 승격하지 않는다.
-OS 개발의 정본은 별도 gj3447/CHU_OS 저장소다. 2026-11-21에 이 CHU checkout에서 OS 전용 경로(`os/`, `plan/`, VM 도구, 저장 실험 코드)를 제거했다. 이론 검사가 쓰는 Rust 프로토타입과 분리 시점 기준 참조용 `spec/`만 남긴다. CHU는 철학·사용자 원문·Lean의 정본을 유지한다. 실제 이관 상태는 docs/CHU_CHU_OS_REPOSITORY_SPLIT.md를 따른다. 아래 OS 구조 규칙은 CHU_OS 구현에 적용한다.
+OS 개발의 정본은 별도 gj3447/CHU_OS 저장소다. 2026-11-21에 이 CHU checkout에서 OS 전용 경로(`os/`, `plan/`, VM 도구, 저장 실험 코드)를 제거했다. 이론 검사가 쓰는 Rust 프로토타입과 분리 시점 기준 참조용 `spec/`만 남긴다. CHU는 철학·사용자 원문·Lean의 정본을 유지한다. 실제 이관 상태는 docs/CHU_CHU_OS_REPOSITORY_SPLIT.md를 따른다.
 
-**2026-09-29의 OS 구현 목표:** 작업환경 전체가 하이퍼그래프 위에서 동작한다.
-
-- 모든 것은 **노드**와 **하이퍼엣지**(n-ary·typed·ordered 관계)다. 파일, 문서, 작업, 에이전트, 이력 모두.
-- **폴더 트리가 없다.** "폴더"는 여러 노드를 묶는 하이퍼엣지일 뿐이고, 한 노드는 여러 묶음에
-  동시에 속한다. 경로(path)는 정체성이 아니라 **질의로 만든 뷰(projection)** 다.
-- 노드 정체성 = 내용 주소(CID). 변경 = 하이퍼그래프 **재작성 규칙**(`H₁→H₂`), 이력 = multiway 그래프.
-- 목표는 복잡한 계층 구조가 아니라 **깔끔한** 하이퍼그래프. 새 설계가 트리/계층을 정본으로
-  도입하면 거부 사유다(트리는 호환용 뷰로만 허용).
-- 기존 이론 자산(`axiom CHU : Type`, JaebaeMan, `chu_core.rs`의 4 포트·StateStore·Univalent)은
-  이 OS의 **커널 이론/프로토타입**으로 재배치한다. 작업계획: [`plan/CHU_OS_PLAN.md`](https://github.com/gj3447/CHU_OS/blob/main/plan/CHU_OS_PLAN.md).
+2026-09-29의 OS 구현 목표와 구조 규칙(노드·하이퍼엣지, 폴더 트리 없음, CID 정체성, 재작성 이력, 트리 정본 거부)은
+CHU_OS 구현에 적용하며 [CHU_OS 소유 규칙](https://github.com/gj3447/CHU_OS/blob/main/docs/agent-rules/OWNER.md)에 있다.
+[당시 사용자 원문](../../canon/sources/USER_PRIMARY_CHU_HYPERGRAPH_OS_2026-09-29.txt)은 이 저장소가 보존한다.
+이 저장소에는 그중 "경로는 정체성이 아니라 질의로 만든 뷰"라는 원칙만 적용한다.
 
 ## AI native 3대원칙 (사용자 원문 2026-09-27, 정본: [`canon/AI_NATIVE_THREE_PRINCIPLES.md`](../../canon/AI_NATIVE_THREE_PRINCIPLES.md))
 
@@ -36,7 +30,20 @@ OS 개발의 정본은 별도 gj3447/CHU_OS 저장소다. 2026-11-21에 이 CHU 
 - **CHU · HSWM · USL은 긴밀히 연결된 한 체계다** (사용자 지시 2026-09-29): CHU ⊇ HSWM(LLM 전용 AI),
   USL = n항 의미 연결 문법(CHU 하이퍼엣지 표기·저장소 간 바인딩). 관계와 연결 지점: [`ECOSYSTEM.md`](../../ECOSYSTEM.md).
   세 저장소는 같은 라이선스(AGPL-3.0-or-later 또는 상용)와 같은 USL 작업환경 연결 블록을 쓴다.
-- CHU Lean 정본 사본은 [`lean/`](../../lean/) (검증: `cd lean && for f in *.lean; do lean $f; done`).
+- CHU Lean 정본은 [`lean/`](../../lean/)이다. 검증은 `./chu check`의 `lean-*`·`axiom-ledger`·`philosophy-boundaries` 검사다.
+
+# Claim discipline
+
+주장을 쓰거나 고치는 문서·연구·검사 작업에 적용한다 (2026-12-01 규칙 검토에서 추가, `SECONDARY_AI` 운영 규칙).
+
+- 주장의 종류와 상태는 [`philosophy/CLAIMS.md`](../../philosophy/CLAIMS.md)의 ID로 가리킨다. 사용자 정의·관점의 권위와
+  수학적·경험적 참의 판정은 별개다. 새 문서에서 상태를 올려 적지 않는다.
+- "Lean으로 검증"이라고 쓸 때는 [`lean/axioms.json`](../../lean/axioms.json)에서 그 정리가 의존하는 공리와 분류를 함께 적는다.
+  결론과 같은 내용을 공리로 둔 경우는 증명이 아니라 가정이다. 새 `axiom`은 장부에 분류와 이유를 적어야 검사를 통과한다.
+  기존 형식화의 한계는 [`philosophy/FORMAL_BOUNDARY.md`](../../philosophy/FORMAL_BOUNDARY.md)를 따른다.
+- 포괄 명제에는 그것이 배제하는 경우와 반증으로 받아들일 관측을 AI 제안으로 함께 적는다.
+  이는 사용자 범위에 입장 조건을 추가하는 것이 아니며 사용자 원문은 그대로 둔다.
+- 외부 이론과의 관계는 [`philosophy/PRIOR_ART.md`](../../philosophy/PRIOR_ART.md)를 따른다. 이름이나 구조가 비슷하다는 이유로 동일시하지 않는다.
 
 # Working preferences
 
@@ -49,12 +56,15 @@ OS 개발의 정본은 별도 gj3447/CHU_OS 저장소다. 2026-11-21에 이 CHU 
 # Provenance
 
 - 2026-09-29: `SYMPOSIUM/THEORY/CHU` (SYMPOSIUM `d85fd8e`)의 tracked 파일을 복사해 독립 저장소로 시작했다.
-  SYMPOSIUM 원본은 그대로 남아 있으며, 두 사본 사이의 정본 소유는 아직 정하지 않았다.
+  SYMPOSIUM 원본은 그대로 남아 있다. 정본은 이 저장소다(위 정체성 절). 위치가 아니라 내용으로 구분한다:
+  2026-12-03 대조에서 SYMPOSIUM 사본은 `chu_core.rs`·`INDEX.md` 등이 이미 다른 과거 판본이었다.
 - CHU 밖을 가리키던 상대 링크는 `~/CD` 기준 새 위치(`../SYMPOSIUM/...`, `../MIND/...`)로 다시 썼다.
   원본에서도 끊겨 있던 링크 3개(`INDEX.md` CHU_WolframRewrite.lean, `docs/STATUS.md` THEORY/CLAUDE.md,
   `docs/USERGUIDE.md` ../APT/README.md)는 그대로 둔다.
 - 2026-09-29: CHU Lean 11개를 [`lean/`](../../lean/)으로 가져왔다(10개 `MIND/lean_formalization/`, `CHU_WolframRewrite.lean`은
-  `_mac_wip_snapshot_2026-08-10/`에만 남아 있었음). 원본 쪽 파일은 그대로 둔다. 이로써 `INDEX.md`의
+  `_mac_wip_snapshot_2026-08-10/`에만 남아 있었음). 원본 쪽 파일은 그대로 둔다.
+  2026-12-03 대조: MIND의 10개 중 8개는 바이트가 같고, `AirplaneMan_Gap4_Category.lean`·`AirplaneMan_v2.lean`은
+  Lean 4.34.1에 맞춘 `<;> rfl` 두 줄씩이 이 저장소에만 있다. 이후 변경은 이 저장소에서만 한다. 이로써 `INDEX.md`의
   CHU_WolframRewrite.lean 끊긴 링크는 해소됐다. HSWM 사용자 원문 5개를 [`canon/sources/`](../../canon/sources/)로 복사했다(HSWM `3ebb780`).
 - 2026-09-29: 독립 원격 저장소 `gj3447/CHU`(private, https://github.com/gj3447/CHU)를 만들고 `main`을 push했다.
   SYMPOSIUM(`gj3447/symposium`, private)의 `THEORY/CHU`는 그대로 남아 있다.

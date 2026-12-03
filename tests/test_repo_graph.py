@@ -166,10 +166,26 @@ def test_repo_cli_works_outside_checkout_and_has_bounded_queries(tmp_path):
     assert len(rows) == 1 and rows[0]["path"] == "spec/IDENTITY.md"
 
 
-def test_remediation_graph_answers_ready_work_user_decisions_and_coverage(sources):
+def unstarted(sources):
+    """The plan with every node reset to pending, so these tests do not move as work is finished."""
+    files = dict(sources)
+    plan = json.loads(files[REMEDIATION])
+    for node in plan["nodes"]:
+        node["status"] = "pending"
+        node.pop("decision_source", None)
+    files[REMEDIATION] = json.dumps(plan).encode()
+    return files, plan
+
+
+def test_current_remediation_graph_is_valid(sources):
     errors, view = remediation(sources)
+    assert errors == [] and set(view["coverage"])
+
+
+def test_remediation_graph_answers_ready_work_user_decisions_and_coverage(sources):
+    files, plan = unstarted(sources)
+    errors, view = remediation(files)
     assert errors == []
-    plan = json.loads(sources[REMEDIATION])
     nodes = {n["id"]: n for n in plan["nodes"]}
     # Ready work never waits on the user; only the user's own nodes do.
     assert view["ready"] and all(nodes[uid]["kind"] != "decision" for uid in view["ready"])
@@ -179,7 +195,8 @@ def test_remediation_graph_answers_ready_work_user_decisions_and_coverage(source
     assert view["coverage"]["F01"]["tasks"] == ["L1", "L2", "L4"]
     assert view["coverage"]["F06"] == {"kind": "missing", "tasks": ["P3", "P4"], "decisions": ["D3"], "closed": False}
     assert all(node["method"] for node in view["nodes"].values())
-    assert {"nodes": ["R1", "R2"], "paths": ["docs/agent-rules/routes.json"]} in view["same_file_unordered"]
+    assert any(row["nodes"] == ["R1", "R2"] and "docs/agent-rules/routes.json" in row["paths"]
+               for row in view["same_file_unordered"])
     assert not any({"L1", "L2"} == set(row["nodes"]) for row in view["same_file_unordered"])
 
 
@@ -188,8 +205,7 @@ def test_remediation_graph_answers_ready_work_user_decisions_and_coverage(source
     "primary-target", "missing-target", "agent-closes-decision", "fake-decision-source",
     "done-before-prerequisite", "done-without-output", "authority", "empty-gate", "self-edge", "method"])
 def test_remediation_graph_rejects_false_plans(sources, mutation):
-    files = dict(sources)
-    plan = json.loads(files[REMEDIATION])
+    files, plan = unstarted(sources)
     nodes = {n["id"]: n for n in plan["nodes"]}
     if mutation == "cycle":
         plan["hyperedges"].append({"id": "X", "type": "requires", "tail": ["V2"], "head": ["L1"]})
@@ -214,7 +230,7 @@ def test_remediation_graph_rejects_false_plans(sources, mutation):
     elif mutation == "done-before-prerequisite":
         nodes["P3"]["status"] = "done"
     elif mutation == "done-without-output":
-        nodes["P2"]["status"] = "done"
+        nodes["P2"].update(status="done", creates=["philosophy/NOT_THERE.md"])
     elif mutation == "method":
         nodes["R1"]["method"] = "wizard"
     elif mutation == "authority":
@@ -229,8 +245,7 @@ def test_remediation_graph_rejects_false_plans(sources, mutation):
 
 
 def test_a_decision_closes_with_a_preserved_user_source_and_unblocks_only_its_dependents(sources):
-    files = dict(sources)
-    plan = json.loads(files[REMEDIATION])
+    files, plan = unstarted(sources)
     next(n for n in plan["nodes"] if n["id"] == "D3").update(
         status="done", decision_source="canon/sources/USER_PRIMARY_CHU_PHILOSOPHY_FIRST_2026-10-12.txt")
     files[REMEDIATION] = json.dumps(plan).encode()

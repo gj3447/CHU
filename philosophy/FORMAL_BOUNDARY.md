@@ -32,6 +32,9 @@
 - Ruliad와의 관계에 관한 과거 탐색 문서는 역사적 연구다. 이번 검사는 동일성도 비동일성도
   증명하지 않으며 정확한 대상·극한·계산 모델을 정하는 작업이 먼저다.
 
+- Lean이 파일을 받아들였다는 것은 그 파일의 `axiom`을 가정으로 받아들였다는 뜻이다. `lean/` 전체의 공리 분류와
+  의존 정리는 [`lean/axioms.json`](../lean/axioms.json)과 [CLAIMS의 공리 의존 절](CLAIMS.md#lean-근거의-공리-의존)에 있다(2026-12-03 추가).
+
 공식 근거: [Lean Propositions and Proofs](https://lean-lang.org/theorem_proving_in_lean4/Propositions-and-Proofs/),
 [Lean equality의 proof uniqueness](https://lean-lang.org/doc/reference/latest/Basic-Propositions/Propositional-Equality/#uniqueness-of-equality-proofs),
 [HoTT book 원본 Chapter 2](https://github.com/HoTT/book/blob/master/basics.tex).
