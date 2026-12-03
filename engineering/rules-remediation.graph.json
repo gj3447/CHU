@@ -13,7 +13,7 @@
     {
       "id": "F02",
       "kind": "missing",
-      "statement": "Lean 11개 파일이 서로 import하지 않고 각자 axiom CHU : Type 을 선언한다. 정리들이 하나의 CHU에 대해 합성되지 않는다.",
+      "statement": "Lean 11개 파일이 서로 import하지 않고 각자 axiom CHU : Type 을 선언한다. 정리들이 하나의 CHU에 대해 합성되지 않는다. 2026-12-03 정정: 통합본 AirplaneMan_v2.lean은 6개 파일의 정리 전부와 Uniqueness의 16개 중 14개를 하나의 CHU 아래 이미 담고 있다. 따로 떨어진 것은 CHU_WolframRewrite(9), CompositeJaebaeECSTripleIso(6), AirplaneMan_CHU_Universe(2)와 Uniqueness의 2개다.",
       "evidence": "grep -n '^import' lean/*.lean (결과 없음); grep -l '^axiom CHU' lean/*.lean (11개)"
     },
     {
@@ -164,11 +164,11 @@
       "layer": "formal",
       "effort": 2,
       "status": "pending",
-      "title": "공용 CHU 기반 모듈로 통합",
+      "title": "남은 형식화를 통합본과 같은 기반에 올리기",
       "addresses": ["F02"],
-      "targets": ["lean/AirplaneMan.lean", "lean/AirplaneMan_v2.lean", "lean/CHU_WolframRewrite.lean"],
-      "deliverable": "axiom CHU 선언을 한 모듈에 두고 나머지 파일이 그것을 import한다. 합성할 수 없는 파일은 이유를 장부에 남긴다.",
-      "verify": "grep -l '^axiom CHU' lean/*.lean 이 1개; 11개 lean-* 검사 전부 PASS",
+      "targets": ["lean/AirplaneMan_v2.lean", "lean/CHU_WolframRewrite.lean", "lean/CompositeJaebaeECSTripleIso.lean"],
+      "deliverable": "Wolfram 재작성·Composite 동형·Uniqueness의 남은 2개 정리를 통합본과 같은 CHU·JaebaeMan 정의 위에 올린다. 공리 하나만 공유해서는 합성되지 않고 정의를 공유해야 하므로 단일 파일 검사에서 모듈 빌드로의 전환과 해시 pin(philosophy/sources.json, spec) 갱신이 따른다. 합성할 이유가 없는 파일은 독립 형식화로 남기고 장부에 그렇게 적는다.",
+      "verify": "통합 대상 정리가 한 모듈 그래프에서 컴파일; lean-* 와 axiom-ledger, philosophy-boundaries PASS; pin 갱신 후 concept-claims PASS",
       "method": "eureka"
     },
     {

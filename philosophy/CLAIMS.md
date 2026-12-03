@@ -42,7 +42,8 @@
 고정 Lean이 `#print axioms`로 답한 의존 정리를 기록한다. `./chu check --only axiom-ledger --json`이 장부와 소스를 대조한다.
 
 - 정리들이 의존하는 것은 파일마다 따로 선언한 불투명 타입 `CHU`(12개)와 Lean 표준 공리(`propext`, `Quot.sound`, `Classical.choice`)다.
-  파일끼리 import하지 않으므로 서로 다른 파일의 정리는 같은 `CHU`에 대한 것이 아니다.
+  파일끼리 import하지 않으므로 서로 다른 파일의 정리는 같은 `CHU`에 대한 것이 아니다. 예외는 통합본 `AirplaneMan_v2.lean`으로,
+  6개 파일의 정리 전부와 Uniqueness의 14개를 하나의 `CHU` 아래 담는다. Wolfram 재작성(9)·Composite 동형(6)·Universe(2)는 따로 있다.
 - 기반 타입이 아닌 공리 30개 중 정리가 실제로 의존하는 것은 `selfLoop_fold`뿐이다(두 파일, 자기참조 정리 3개씩).
   자기참조 재배맨의 존재는 증명한 것이 아니라 가정한 것이다.
 - 나머지 28개(비용 상한, Landauer, regret 한계, 덮개 존재 등)는 어떤 정리에도 쓰이지 않는다. 이들은 결과가 아니라
