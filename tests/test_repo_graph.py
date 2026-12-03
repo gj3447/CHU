@@ -6,7 +6,8 @@ import pytest
 from rdflib import Literal, RDF, URIRef
 
 from chu_dev import DEV, ROOT
-from chu_repo import ENG, build, local_jsonld_contexts, query, scan_syntax_and_links, source_files, validate_graph
+from chu_repo import (ENG, REMEDIATION, build, local_jsonld_contexts, query, remediation, scan_syntax_and_links,
+                      source_files, validate_graph)
 
 
 @pytest.fixture(scope="module")
@@ -163,3 +164,74 @@ def test_repo_cli_works_outside_checkout_and_has_bounded_queries(tmp_path):
     assert result.returncode == 0, result.stdout + result.stderr
     rows = json.loads(result.stdout)
     assert len(rows) == 1 and rows[0]["path"] == "spec/IDENTITY.md"
+
+
+def test_remediation_graph_answers_ready_work_user_decisions_and_coverage(sources):
+    errors, view = remediation(sources)
+    assert errors == []
+    plan = json.loads(sources[REMEDIATION])
+    nodes = {n["id"]: n for n in plan["nodes"]}
+    # Ready work never waits on the user; only the user's own nodes do.
+    assert view["ready"] and all(nodes[uid]["kind"] != "decision" for uid in view["ready"])
+    assert set(view["awaiting_user"]) == {uid for uid, n in nodes.items() if n["kind"] == "decision"}
+    assert view["blocked_by_decision"]["P3"] == ["D2", "D3"]  # transitive through P1, not only direct tails
+    assert "R1" not in view["blocked_by_decision"]
+    assert set(view["coverage"]) == {f["id"] for f in plan["findings"]}
+    assert view["coverage"]["F01"]["tasks"] == ["L1", "L2", "L4"] and not view["coverage"]["F01"]["closed"]
+    assert {"nodes": ["R1", "R2"], "paths": ["docs/agent-rules/routes.json"]} in view["same_file_unordered"]
+    assert not any({"L1", "L2"} == set(row["nodes"]) for row in view["same_file_unordered"])
+
+
+@pytest.mark.parametrize("mutation", [
+    "cycle", "unknown-endpoint", "orphan", "duplicate", "uncovered-finding", "unknown-finding",
+    "primary-target", "missing-target", "agent-closes-decision", "fake-decision-source",
+    "done-before-prerequisite", "done-without-output", "authority", "empty-gate", "self-edge"])
+def test_remediation_graph_rejects_false_plans(sources, mutation):
+    files = dict(sources)
+    plan = json.loads(files[REMEDIATION])
+    nodes = {n["id"]: n for n in plan["nodes"]}
+    if mutation == "cycle":
+        plan["hyperedges"].append({"id": "X", "type": "requires", "tail": ["V2"], "head": ["L1"]})
+    elif mutation == "unknown-endpoint":
+        plan["hyperedges"][0]["head"].append("ZZ")
+    elif mutation == "orphan":
+        plan["nodes"].append({**nodes["O1"], "id": "O9"})
+    elif mutation == "duplicate":
+        plan["nodes"].append(dict(nodes["O1"]))
+    elif mutation == "uncovered-finding":
+        nodes["R1"]["addresses"] = ["F08"]
+    elif mutation == "unknown-finding":
+        nodes["R1"]["addresses"] = ["F99"]
+    elif mutation == "primary-target":
+        nodes["R4"]["targets"].append("canon/sources/USER_PRIMARY_CHU_THREE_THESES_2026-10-20.txt")
+    elif mutation == "missing-target":
+        nodes["R4"]["targets"].append("canon/NOT_THERE.md")
+    elif mutation == "agent-closes-decision":
+        nodes["D1"]["status"] = "done"
+    elif mutation == "fake-decision-source":
+        nodes["D1"].update(status="done", decision_source="philosophy/CLAIMS.md")
+    elif mutation == "done-before-prerequisite":
+        nodes["L2"]["status"] = "done"
+    elif mutation == "done-without-output":
+        nodes["L1"]["status"] = "done"
+    elif mutation == "authority":
+        plan["authority"] = "USER_PRIMARY"
+    elif mutation == "empty-gate":
+        plan["hyperedges"] = [e for e in plan["hyperedges"] if "V1" not in e["head"]]
+    elif mutation == "self-edge":
+        plan["hyperedges"][0]["tail"].append("L2")
+    files[REMEDIATION] = json.dumps(plan).encode()
+    errors, view = remediation(files)
+    assert errors and view == {}, mutation
+
+
+def test_a_decision_closes_with_a_preserved_user_source_and_unblocks_only_its_dependents(sources):
+    files = dict(sources)
+    plan = json.loads(files[REMEDIATION])
+    next(n for n in plan["nodes"] if n["id"] == "D1").update(
+        status="done", decision_source="canon/sources/USER_PRIMARY_CHU_PHILOSOPHY_FIRST_2026-10-12.txt")
+    files[REMEDIATION] = json.dumps(plan).encode()
+    errors, view = remediation(files)
+    assert errors == []
+    assert "S1" in view["ready"] and "L3" not in view["ready"]  # L3 is an AND gate: it still needs L1
+    assert "D1" not in view["awaiting_user"] and view["blocked_by_decision"]["V2"] == ["D2", "D3"]

@@ -29,6 +29,7 @@ QUERIES = {"files", "profiles", "assets", "gaps", "source-graphs"}
 AUTHORITIES = {"USER_PRIMARY", "SECONDARY_AI", "OWNER_INSTRUCTION", "UNSPECIFIED"}
 LIFECYCLES = {"CURRENT", "HISTORICAL", "REFERENCE", "PRESERVED"}
 ROLES = {"data", "ontology", "shapes", "queries", "source"}
+REMEDIATION = "engineering/rules-remediation.graph.json"
 
 
 def sha(data):
@@ -283,6 +284,134 @@ def validate_graph(dataset, files=None):
     return errors
 
 
+def remediation(files):
+    """Validate the rules-remediation B-graph and derive its views. Returns (errors, view).
+
+    A hyperedge's tail must be entirely done before its head may start. Only a preserved
+    user source closes a decision node; no task may target a user primary source.
+    """
+    graph = json.loads(files[REMEDIATION])
+    errors = []
+    text = lambda v: isinstance(v, str) and bool(v.strip())  # noqa: E731
+    ids = lambda v: isinstance(v, list) and bool(v) and all(map(text, v)) and len(v) == len(set(v))  # noqa: E731
+    if graph.get("schema") != "chu-plan/v1" or graph.get("authority") != "SECONDARY_AI":
+        errors.append("remediation schema/authority must be chu-plan/v1 and SECONDARY_AI")
+    rows = {key: graph.get(key) for key in ("findings", "nodes", "hyperedges")}
+    if any(not isinstance(v, list) or not v or any(not isinstance(r, dict) or not text(r.get("id")) for r in v)
+           for v in rows.values()):
+        return errors + ["findings, nodes and hyperedges must be nonempty lists of identified objects"], {}
+    for key, values in rows.items():
+        errors += [f"duplicate {key} ID {uid}" for uid, n in Counter(r["id"] for r in values).items() if n > 1]
+    findings = {f["id"]: f for f in rows["findings"]}
+    nodes = {n["id"]: n for n in rows["nodes"]}
+    for uid, finding in findings.items():
+        if finding.get("kind") not in {"missing", "excess", "stale", "contradiction"} or not all(
+                text(finding.get(k)) for k in ("statement", "evidence")):
+            errors.append(f"{uid}: finding needs a kind, statement and reproducible evidence")
+    for uid, node in nodes.items():
+        effort = node.get("effort")
+        if not all(text(node.get(k)) for k in ("milestone", "layer", "title", "deliverable", "verify")) or \
+                isinstance(effort, bool) or not isinstance(effort, (int, float)) or not 0 < effort < 1000:
+            errors.append(f"{uid}: missing chu-plan/v1 field or invalid effort")
+        if node.get("status") not in {"pending", "done"} or node.get("kind") not in {"task", "decision", "gate"}:
+            errors.append(f"{uid}: invalid status or kind")
+        addressed = node.get("addresses", [])
+        if node.get("kind") == "gate":
+            if addressed:
+                errors.append(f"{uid}: a gate rechecks findings and does not address one")
+        elif not ids(addressed) or not set(addressed) <= set(findings):
+            errors.append(f"{uid}: addresses must name existing findings")
+        paths = node.get("targets", []) + node.get("creates", [])
+        if not isinstance(paths, list) or any(not text(p) for p in paths):
+            errors.append(f"{uid}: targets/creates must be path lists")
+            continue
+        if any(p.startswith("canon/sources/") for p in paths):
+            errors.append(f"{uid}: a plan node cannot change a user primary source")
+        errors += [f"{uid}: target does not exist: {p}" for p in node.get("targets", []) if p not in files]
+        if node.get("status") == "done":
+            errors += [f"{uid}: done without created file {p}" for p in node.get("creates", []) if p not in files]
+        if (node.get("kind") == "decision") != (node.get("decider") == "user"):
+            errors.append(f"{uid}: exactly the decision nodes are decided by the user")
+        source = node.get("decision_source", "")
+        if node.get("kind") == "decision" and node.get("status") == "done" and not (
+                text(source) and source.startswith("canon/sources/USER_PRIMARY_") and source in files):
+            errors.append(f"{uid}: a decision closes only with a preserved user source")
+    preds = {uid: set() for uid in nodes}
+    for edge in rows["hyperedges"]:
+        tail, head = edge.get("tail"), edge.get("head")
+        if edge.get("type") != "requires" or not ids(tail) or not ids(head) or set(tail) & set(head):
+            errors.append(f"{edge['id']}: requires disjoint nonempty tail and head")
+            continue
+        unknown = sorted((set(tail) | set(head)) - set(nodes))
+        errors += [f"{edge['id']}: unknown node {uid}" for uid in unknown]
+        for uid in set(head) & set(nodes):
+            preds[uid] |= set(tail) & set(nodes)
+    touched = {uid for e in rows["hyperedges"] for k in ("tail", "head") for uid in (e.get(k) or [])
+               if isinstance(uid, str)}
+    errors += [f"orphan node {uid}" for uid in nodes if uid not in touched]
+    errors += [f"{uid}: a gate needs prerequisites" for uid, n in nodes.items()
+               if n.get("kind") == "gate" and not preds[uid]]
+    for uid, finding in findings.items():
+        if not any(n.get("kind") == "task" and uid in n.get("addresses", []) for n in nodes.values()):
+            errors.append(f"{uid}: finding has no task")
+    layers, placed = [], set()
+    while len(placed) < len(nodes):
+        layer = sorted(uid for uid in nodes if uid not in placed and preds[uid] <= placed)
+        if not layer:
+            errors.append("cycle detected: " + ", ".join(sorted(set(nodes) - placed)))
+            break
+        layers.append(layer)
+        placed |= set(layer)
+    if errors:
+        return errors, {}
+    done = {uid for uid, n in nodes.items() if n["status"] == "done"}
+    errors += [f"{uid}: done before prerequisites {sorted(preds[uid] - done)}" for uid in sorted(done)
+               if preds[uid] - done]
+    if errors:
+        return errors, {}
+    ancestors = {}
+    for layer in layers:
+        for uid in layer:
+            ancestors[uid] = set().union(preds[uid], *(ancestors[p] for p in preds[uid]))
+    open_ = [uid for layer in layers for uid in layer if uid not in done]
+    decisions = {uid for uid in open_ if nodes[uid]["kind"] == "decision"}
+    tasks = [uid for uid in open_ if nodes[uid]["kind"] == "task"]
+    view = {
+        "schema": "chu-remediation-view/v1", "source": REMEDIATION, "as_of": graph.get("as_of"),
+        "layers": layers,
+        "ready": [uid for uid in open_ if uid not in decisions and preds[uid] <= done],
+        "awaiting_user": sorted(uid for uid in decisions if preds[uid] <= done),
+        "blocked_by_decision": {uid: sorted(ancestors[uid] & decisions) for uid in open_
+                                if ancestors[uid] & decisions},
+        "coverage": {uid: {"kind": f["kind"],
+                           "tasks": sorted(n for n, v in nodes.items() if v["kind"] == "task" and uid in v["addresses"]),
+                           "decisions": sorted(n for n, v in nodes.items()
+                                               if v["kind"] == "decision" and uid in v["addresses"]),
+                           "closed": all(n in done for n, v in nodes.items()
+                                         if v["kind"] == "task" and uid in v["addresses"])}
+                     for uid, f in findings.items()},
+        # Unordered tasks editing one file are not a dependency; they must not run concurrently.
+        "same_file_unordered": [{"nodes": [a, b], "paths": shared} for i, a in enumerate(tasks) for b in tasks[i + 1:]
+                                if a not in ancestors[b] and b not in ancestors[a]
+                                for shared in [sorted(set(nodes[a].get("targets", [])) & set(nodes[b].get("targets", [])))]
+                                if shared],
+        "pending_effort_days": round(sum(nodes[uid]["effort"] for uid in open_), 2),
+        "nodes": {uid: {k: n[k] for k in ("kind", "status", "title", "verify")} for uid, n in nodes.items()},
+        "edges": [{"tail": e["tail"], "head": e["head"]} for e in rows["hyperedges"]],
+    }
+    return errors, view
+
+
+def remediation_mermaid(view):
+    lines = ["flowchart LR"]
+    shape = {"task": '["{}"]', "decision": '{{{{"{}"}}}}', "gate": '(["{}"])'}
+    for uid, node in view["nodes"].items():
+        mark = " ✓" if node["status"] == "done" else ""
+        lines.append("  " + uid + shape[node["kind"]].format(f"{uid}{mark} {node['title'][:30]}"))
+    lines += [f"  {' & '.join(e['tail'])} --> {' & '.join(e['head'])}" for e in view["edges"]]
+    return "\n".join(lines)
+
+
 def query(dataset, name):
     if name not in QUERIES:
         raise ValueError(f"Unknown repository query: {name}")
@@ -294,6 +423,8 @@ def check(out):
     files = source_files()
     dataset, summary = build(files)
     errors = validate_graph(dataset, files)
+    plan_errors, plan_view = remediation(files)
+    errors += plan_errors
     scan = scan_syntax_and_links(files)
     if errors or scan["broken_local_links"]:
         raise ValueError(json.dumps({"graph": errors, "links": scan["broken_local_links"]}))
@@ -317,7 +448,8 @@ def check(out):
             if not actual["results"]["bindings"] or bindings(expected) != bindings(actual):
                 raise ValueError(f"Empty or disagreeing competency query: {name}")
     (out / "repository-answers.json").write_text(json.dumps(answers, ensure_ascii=False, indent=2) + "\n")
-    summary.update({"scan": scan, "named_graph_roundtrip": True, "engines": ["RDFLib", "Oxigraph"],
+    summary.update({"remediation": {k: plan_view[k] for k in ("ready", "awaiting_user", "pending_effort_days")},
+                    "scan": scan, "named_graph_roundtrip": True, "engines": ["RDFLib", "Oxigraph"],
                     "query_rows": {name: len(rows) for name, rows in answers.items()}})
     return summary
 
@@ -335,10 +467,21 @@ def main(argv=None):
             p.add_argument("--format", choices=["trig", "nquads"], default="trig")
         if command == "check":
             p.add_argument("--out", type=Path, required=True)
+    p = sub.add_parser("remediation", help="Rules-remediation work graph: ready work, user decisions, coverage")
+    p.add_argument("--json", action="store_true", help="Machine-readable output (default)")
+    p.add_argument("--mermaid", action="store_true", help="Flowchart source; decisions are hexagons, gates are rounded")
     args = parser.parse_args(argv)
     try:
         if args.command == "check":
             result = check(args.out.resolve())
+        elif args.command == "remediation":
+            errors, result = remediation(source_files())
+            if errors:
+                print(json.dumps({"ok": False, "errors": errors}, ensure_ascii=False, indent=2))
+                return 1
+            if args.mermaid:
+                print(remediation_mermaid(result))
+                return 0
         else:
             dataset, summary = build()
             if args.command == "export":
