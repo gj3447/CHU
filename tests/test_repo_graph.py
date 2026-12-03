@@ -174,10 +174,11 @@ def test_remediation_graph_answers_ready_work_user_decisions_and_coverage(source
     # Ready work never waits on the user; only the user's own nodes do.
     assert view["ready"] and all(nodes[uid]["kind"] != "decision" for uid in view["ready"])
     assert set(view["awaiting_user"]) == {uid for uid, n in nodes.items() if n["kind"] == "decision"}
-    assert view["blocked_by_decision"]["P3"] == ["D2", "D3"]  # transitive through P1, not only direct tails
-    assert "R1" not in view["blocked_by_decision"]
+    assert view["blocked_by_decision"] == {"P4": ["D3"]}  # the only work that waits on the user
     assert set(view["coverage"]) == {f["id"] for f in plan["findings"]}
-    assert view["coverage"]["F01"]["tasks"] == ["L1", "L2", "L4"] and not view["coverage"]["F01"]["closed"]
+    assert view["coverage"]["F01"]["tasks"] == ["L1", "L2", "L4"]
+    assert view["coverage"]["F06"] == {"kind": "missing", "tasks": ["P3", "P4"], "decisions": ["D3"], "closed": False}
+    assert all(node["method"] for node in view["nodes"].values())
     assert {"nodes": ["R1", "R2"], "paths": ["docs/agent-rules/routes.json"]} in view["same_file_unordered"]
     assert not any({"L1", "L2"} == set(row["nodes"]) for row in view["same_file_unordered"])
 
@@ -185,7 +186,7 @@ def test_remediation_graph_answers_ready_work_user_decisions_and_coverage(source
 @pytest.mark.parametrize("mutation", [
     "cycle", "unknown-endpoint", "orphan", "duplicate", "uncovered-finding", "unknown-finding",
     "primary-target", "missing-target", "agent-closes-decision", "fake-decision-source",
-    "done-before-prerequisite", "done-without-output", "authority", "empty-gate", "self-edge"])
+    "done-before-prerequisite", "done-without-output", "authority", "empty-gate", "self-edge", "method"])
 def test_remediation_graph_rejects_false_plans(sources, mutation):
     files = dict(sources)
     plan = json.loads(files[REMEDIATION])
@@ -207,13 +208,15 @@ def test_remediation_graph_rejects_false_plans(sources, mutation):
     elif mutation == "missing-target":
         nodes["R4"]["targets"].append("canon/NOT_THERE.md")
     elif mutation == "agent-closes-decision":
-        nodes["D1"]["status"] = "done"
+        nodes["D3"]["status"] = "done"
     elif mutation == "fake-decision-source":
-        nodes["D1"].update(status="done", decision_source="philosophy/CLAIMS.md")
+        nodes["D3"].update(status="done", decision_source="philosophy/CLAIMS.md")
     elif mutation == "done-before-prerequisite":
-        nodes["L2"]["status"] = "done"
+        nodes["P3"]["status"] = "done"
     elif mutation == "done-without-output":
-        nodes["L1"]["status"] = "done"
+        nodes["P2"]["status"] = "done"
+    elif mutation == "method":
+        nodes["R1"]["method"] = "wizard"
     elif mutation == "authority":
         plan["authority"] = "USER_PRIMARY"
     elif mutation == "empty-gate":
@@ -228,10 +231,10 @@ def test_remediation_graph_rejects_false_plans(sources, mutation):
 def test_a_decision_closes_with_a_preserved_user_source_and_unblocks_only_its_dependents(sources):
     files = dict(sources)
     plan = json.loads(files[REMEDIATION])
-    next(n for n in plan["nodes"] if n["id"] == "D1").update(
+    next(n for n in plan["nodes"] if n["id"] == "D3").update(
         status="done", decision_source="canon/sources/USER_PRIMARY_CHU_PHILOSOPHY_FIRST_2026-10-12.txt")
     files[REMEDIATION] = json.dumps(plan).encode()
     errors, view = remediation(files)
     assert errors == []
-    assert "S1" in view["ready"] and "L3" not in view["ready"]  # L3 is an AND gate: it still needs L1
-    assert "D1" not in view["awaiting_user"] and view["blocked_by_decision"]["V2"] == ["D2", "D3"]
+    assert "P4" not in view["ready"]  # an AND gate: the user's approval alone does not start it without P3
+    assert view["awaiting_user"] == [] and view["blocked_by_decision"] == {}

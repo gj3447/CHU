@@ -1,6 +1,6 @@
 {
   "schema": "chu-plan/v1",
-  "about": "CHU 저장소 규칙의 2026-12-01 적대적 검증에서 나온 발견을 닫는 작업계획. CHU_OS 계획과 같은 방향 하이퍼그래프(B-graph): hyperedge.tail 전부 완료 -> head 착수 가능. effort 단위 = 작업일(추정). OS 계획이 아니며 저장소 인벤토리 RDF에는 투영하지 않는다.",
+  "about": "CHU 저장소 규칙의 2026-12-01 적대적 검증에서 나온 발견을 닫는 작업계획. CHU_OS 계획과 같은 방향 하이퍼그래프(B-graph): hyperedge.tail 전부 완료 -> head 착수 가능. effort 단위 = 작업일(추정). OS 계획이 아니며 저장소 인벤토리 RDF에는 투영하지 않는다. method는 작업을 맡는 비행기맨 방법 또는 입체운행구름(omc)이다.",
   "authority": "SECONDARY_AI",
   "as_of": "2026-12-03",
   "findings": [
@@ -8,7 +8,7 @@
       "id": "F01",
       "kind": "missing",
       "statement": "Lean 검사는 sorry만 거부한다. axiom 선언은 장부도 검사도 없이 통과하므로 결론을 공리로 둔 파일도 PASS가 된다.",
-      "evidence": "grep -c '^axiom' lean/*.lean (합 42); scripts/chu_dev.py 의 sorry 판정 한 곳"
+      "evidence": "grep -c '^axiom' lean/*.lean (합 42); 2026-12-03 이전 scripts/chu_dev.py 의 sorry 판정 한 곳"
     },
     {
       "id": "F02",
@@ -73,150 +73,277 @@
   ],
   "nodes": [
     {
-      "id": "R1", "kind": "task", "milestone": "M1", "layer": "routing", "effort": 0.5, "status": "pending",
+      "id": "R1",
+      "kind": "task",
+      "milestone": "M1",
+      "layer": "routing",
+      "effort": 0.5,
+      "status": "pending",
       "title": "주장·형식 경계 문서를 라우팅에 연결",
       "addresses": ["F03"],
       "targets": ["docs/agent-rules/routes.json"],
       "deliverable": "philosophy/CLAIMS.md·FORMAL_BOUNDARY.md·canon/CHU_AND_CHU_OS.md를 Source로 등록하고 research·canon에 REQUIRES로 연결. philosophy/·canon/·lean/ 경로 대상에는 하위 경로 native 지침으로 owner:2를 불러온다.",
-      "verify": "instruction_routes(tasks=[edit,docs], paths=[philosophy/CLAIMS.md])가 주장 규율 Source를 반환; paths=[docs/CLI_TOOLS.md]는 반환하지 않음(음성 대조); ORCA_SETTING 라우트 검증 통과"
+      "verify": "instruction_routes(tasks=[edit,docs], paths=[philosophy/CLAIMS.md])가 주장 규율 Source를 반환; paths=[docs/CLI_TOOLS.md]는 반환하지 않음(음성 대조); ORCA_SETTING 라우트 검증 통과",
+      "method": "longinus"
     },
     {
-      "id": "R2", "kind": "task", "milestone": "M1", "layer": "rules", "effort": 0.5, "status": "pending",
+      "id": "R2",
+      "kind": "task",
+      "milestone": "M1",
+      "layer": "rules",
+      "effort": 0.5,
+      "status": "pending",
       "title": "owner:1을 CHU 범위로 축소",
       "addresses": ["F08"],
       "targets": ["docs/agent-rules/OWNER.md", "docs/agent-rules/routes.json", "AGENTS.md"],
       "deliverable": "OS 구조 규칙 5개를 CHU_OS 소유 규칙 링크 한 줄로 바꾸고 절 제목의 우선순위 모순을 없앤다. Source ID owner:1은 유지하고 section anchor 변경은 routes.json에 같이 반영.",
-      "verify": "옮기기 전에 CHU_OS 규칙이 같은 5개 항목을 갖는지 대조; 라우트 검증; ./chu check --only repo-graph --json"
+      "verify": "옮기기 전에 CHU_OS 규칙이 같은 5개 항목을 갖는지 대조; 라우트 검증; ./chu check --only repo-graph --json",
+      "method": "occam"
     },
     {
-      "id": "R3", "kind": "task", "milestone": "M1", "layer": "rules", "effort": 0.25, "status": "pending",
+      "id": "R3",
+      "kind": "task",
+      "milestone": "M1",
+      "layer": "rules",
+      "effort": 0.25,
+      "status": "pending",
       "title": "중복 규칙을 한 곳으로",
       "addresses": ["F09"],
       "targets": ["docs/agent-rules/OWNER.md", "docs/DEVELOPMENT.md"],
       "deliverable": "owner:2의 Lean 검증 명령을 ./chu check 기준으로 바꾸고, DEVELOPMENT.md의 커밋·push 문단은 OWNER.md 참조만 남긴다. 사용자 전역 지침은 건드리지 않는다.",
-      "verify": "grep -n 'for f in \\*.lean' docs/agent-rules/OWNER.md 결과 없음; ./chu check --only repo-graph --json"
+      "verify": "grep -n 'for f in \\*.lean' docs/agent-rules/OWNER.md 결과 없음; ./chu check --only repo-graph --json",
+      "method": "occam"
     },
     {
-      "id": "R4", "kind": "task", "milestone": "M1", "layer": "canon-interpretation", "effort": 0.5, "status": "pending",
+      "id": "R4",
+      "kind": "task",
+      "milestone": "M1",
+      "layer": "canon-interpretation",
+      "effort": 0.5,
+      "status": "pending",
       "title": "낡은 문장과 권위 표기 정정",
       "addresses": ["F10"],
       "targets": ["canon/CHU_AND_CHU_OS.md", "canon/AI_NATIVE_THREE_PRINCIPLES.md"],
       "deliverable": "분리 이후 틀린 문장을 현재 상태로 고치고, 3대원칙 문서에서 사용자 원문 인용과 AI 해석 열의 권위를 따로 표기한다. 과거 OS 정의는 그 날짜의 발화로 남긴다.",
-      "verify": "./chu check --only concept-claims --only philosophy-boundaries --only repo-graph --json (원문 byte pin 불변 포함)"
+      "verify": "./chu check --only concept-claims --only philosophy-boundaries --only repo-graph --json (원문 byte pin 불변 포함)",
+      "method": "longinus"
     },
     {
-      "id": "L1", "kind": "task", "milestone": "M2", "layer": "formal", "effort": 1, "status": "pending",
+      "id": "L1",
+      "kind": "task",
+      "milestone": "M2",
+      "layer": "formal",
+      "effort": 1,
+      "status": "done",
       "title": "공리 장부 작성",
       "addresses": ["F01"],
       "creates": ["lean/axioms.json"],
       "deliverable": "파일별 axiom 선언 전체를 기반 타입·물리 가정·인용 정리·인터페이스·편의로 분류하고, 대표 정리의 #print axioms 결과를 붙인 장부.",
-      "verify": "장부의 선언 집합이 grep '^axiom' lean/*.lean 과 일치; 대표 정리마다 #print axioms 출력 대조"
+      "verify": "장부의 선언 집합이 grep '^axiom' lean/*.lean 과 일치; 대표 정리마다 #print axioms 출력 대조",
+      "method": "longinus"
     },
     {
-      "id": "L2", "kind": "task", "milestone": "M2", "layer": "formal", "effort": 0.5, "status": "pending",
+      "id": "L2",
+      "kind": "task",
+      "milestone": "M2",
+      "layer": "formal",
+      "effort": 0.5,
+      "status": "done",
       "title": "장부에 없는 공리를 거부하는 검사",
       "addresses": ["F01"],
-      "targets": ["scripts/chu_dev.py", "tests/test_dev.py"],
-      "deliverable": "Lean 검사가 장부에 없는 axiom 선언과 장부에만 있는 항목을 FAIL로 판정.",
-      "verify": "임시 사본에 axiom 하나를 추가하면 FAIL, 원본은 PASS(음성 대조); ./chu check --only python-tests --json"
+      "targets": ["dev/catalog.ttl"],
+      "deliverable": "등록 검사 axiom-ledger: 장부에 없는 axiom 선언, 장부에만 있는 항목, 장부와 다른 의존 정리를 FAIL로 판정.",
+      "verify": "임시 사본에 axiom 하나를 추가하면 FAIL, 원본은 PASS(음성 대조 5종); ./chu check --only axiom-ledger --only python-tests --json",
+      "method": "hades",
+      "creates": ["scripts/check_lean_axioms.py", "tests/test_lean_axioms.py"]
     },
     {
-      "id": "L3", "kind": "task", "milestone": "M2", "layer": "formal", "effort": 2, "status": "pending",
+      "id": "L3",
+      "kind": "task",
+      "milestone": "M2",
+      "layer": "formal",
+      "effort": 2,
+      "status": "pending",
       "title": "공용 CHU 기반 모듈로 통합",
       "addresses": ["F02"],
       "targets": ["lean/AirplaneMan.lean", "lean/AirplaneMan_v2.lean", "lean/CHU_WolframRewrite.lean"],
       "deliverable": "axiom CHU 선언을 한 모듈에 두고 나머지 파일이 그것을 import한다. 합성할 수 없는 파일은 이유를 장부에 남긴다.",
-      "verify": "grep -l '^axiom CHU' lean/*.lean 이 1개; 11개 lean-* 검사 전부 PASS"
+      "verify": "grep -l '^axiom CHU' lean/*.lean 이 1개; 11개 lean-* 검사 전부 PASS",
+      "method": "eureka"
     },
     {
-      "id": "L4", "kind": "task", "milestone": "M2", "layer": "claims", "effort": 0.5, "status": "pending",
+      "id": "L4",
+      "kind": "task",
+      "milestone": "M2",
+      "layer": "claims",
+      "effort": 0.5,
+      "status": "pending",
       "title": "주장 문서에 공리 의존 반영",
       "addresses": ["F01"],
       "targets": ["philosophy/CLAIMS.md", "philosophy/FORMAL_BOUNDARY.md"],
       "deliverable": "Lean PASS를 인용하는 주장마다 그 정리가 의존하는 공리 분류를 적는다. 공리가 결론과 같은 경우는 증명이 아니라 가정으로 표기.",
-      "verify": "CLAIMS.md의 Lean 근거 행이 장부 항목을 가리킴; ./chu check --only concept-claims --only repo-graph --json"
+      "verify": "CLAIMS.md의 Lean 근거 행이 장부 항목을 가리킴; ./chu check --only concept-claims --only repo-graph --json",
+      "method": "longinus"
     },
     {
-      "id": "D1", "kind": "decision", "decider": "user", "milestone": "M3", "layer": "ownership", "effort": 0.1, "status": "pending",
-      "title": "결정: SYMPOSIUM·MIND 사본의 정본 소유",
-      "addresses": ["F07"],
-      "deliverable": "CHU가 정본이고 두 사본은 보관본인지, 동기화를 유지하는지에 대한 사용자 결정 원문.",
-      "verify": "canon/sources/ 에 보존된 USER_PRIMARY 원문"
-    },
-    {
-      "id": "S1", "kind": "task", "milestone": "M3", "layer": "ownership", "effort": 0.5, "status": "pending",
+      "id": "S1",
+      "kind": "task",
+      "milestone": "M3",
+      "layer": "ownership",
+      "effort": 0.5,
+      "status": "pending",
       "title": "정본 소유 결정 반영과 사본 lock",
       "addresses": ["F07"],
       "targets": ["docs/agent-rules/OWNER.md"],
-      "deliverable": "Provenance의 미정 문구를 결정으로 바꾸고, 형제 사본은 경로·sha256·origin만 lock으로 남긴다. 사본 바이트는 커밋하지 않는다.",
-      "verify": "lock의 sha256이 실제 형제 파일과 일치하거나 NOT_HYDRATED로 보고; 불일치는 FAIL"
+      "deliverable": "Provenance의 미정 문구를 정체성 절과 일치시킨다(CHU가 철학·원문·Lean의 정본). 내용 주소로 형제 사본을 같은 개체와 갈라진 판본으로 구분해 경로·sha256·origin만 lock으로 남긴다. 사본 바이트는 커밋하지 않는다.",
+      "verify": "lock의 sha256이 실제 형제 파일과 일치하거나 NOT_HYDRATED로 보고; 불일치는 FAIL",
+      "method": "longinus"
     },
     {
-      "id": "D2", "kind": "decision", "decider": "user", "milestone": "M4", "layer": "claims", "effort": 0.1, "status": "pending",
-      "title": "결정: 주장에 배제·반증 조건을 AI 제안으로 붙일지",
-      "addresses": ["F04"],
-      "deliverable": "C15·C17·C18에 SECONDARY_AI 배제·반증 조건 열을 추가하는 방향에 대한 사용자 결정 원문.",
-      "verify": "canon/sources/ 에 보존된 USER_PRIMARY 원문"
-    },
-    {
-      "id": "P1", "kind": "task", "milestone": "M4", "layer": "claims", "effort": 1, "status": "pending",
+      "id": "P1",
+      "kind": "task",
+      "milestone": "M4",
+      "layer": "claims",
+      "effort": 1,
+      "status": "pending",
       "title": "주장별 배제·반증 조건 기록",
       "addresses": ["F04"],
       "targets": ["philosophy/CLAIMS.md", "philosophy/graph/claims.ttl"],
       "deliverable": "C15·C17·C18마다 이 명제가 배제하는 경우와 반증으로 받아들일 관측을 AI 제안으로 적는다. 사용자 범위에 입장 조건을 추가하지 않는다.",
-      "verify": "./chu concept query scope 가 C15·C16·C17의 기존 출처를 그대로 반환; ./chu check --only concept-claims --json"
+      "verify": "./chu concept query scope 가 C15·C16·C17의 기존 출처를 그대로 반환; ./chu check --only concept-claims --json",
+      "method": "naesengmoon"
     },
     {
-      "id": "P2", "kind": "task", "milestone": "M4", "layer": "research", "effort": 1, "status": "pending",
+      "id": "P2",
+      "kind": "task",
+      "milestone": "M4",
+      "layer": "research",
+      "effort": 1,
+      "status": "pending",
       "title": "선행 개념과의 관계 문서",
       "addresses": ["F05"],
       "targets": ["WHY_HYPERGRAPH.md"],
       "creates": ["philosophy/PRIOR_ART.md"],
       "deliverable": "Tegmark CUH, 범계산주의와 사소성 논증, Pratt Chu space, Ruliad 각각에 대해 같은 점·다른 점·미정을 출처와 조회 날짜와 함께 적는다. 동일성 주장은 하지 않는다.",
-      "verify": "문서의 각 외부 주장에 URL과 조회일; ./chu check --only repo-graph --json (분류·링크)"
+      "verify": "문서의 각 외부 주장에 URL과 조회일; ./chu check --only repo-graph --json (분류·링크)",
+      "method": "prometheus"
     },
     {
-      "id": "D3", "kind": "decision", "decider": "user", "milestone": "M4", "layer": "ownership", "effort": 0.1, "status": "pending",
-      "title": "결정: 명제 I 측정의 소유 저장소",
+      "id": "D3",
+      "kind": "decision",
+      "decider": "user",
+      "milestone": "M4",
+      "layer": "ownership",
+      "effort": 0.1,
+      "status": "pending",
+      "title": "결정: OMC 세션에서 명제 I 비교 실험의 범위 승인",
       "addresses": ["F06"],
-      "deliverable": "T06·T07 측정을 CHU가 소유할지, CHU_OS가 실행하고 CHU는 판정 기준만 소유할지에 대한 사용자 결정 원문.",
-      "verify": "canon/sources/ 에 보존된 USER_PRIMARY 원문"
+      "deliverable": "입체운행구름의 통제 비교 실험 틀에 명제 I 비교를 추가하는 것에 대한 사용자 승인 원문. CHU 세션의 요청은 OMC 범위 승인이 아니다.",
+      "verify": "canon/sources/ 에 보존된 USER_PRIMARY 원문",
+      "method": "omc"
     },
     {
-      "id": "P3", "kind": "task", "milestone": "M4", "layer": "research", "effort": 1, "status": "pending",
+      "id": "P3",
+      "kind": "task",
+      "milestone": "M4",
+      "layer": "research",
+      "effort": 1,
+      "status": "pending",
       "title": "명제 I 판정 기준 사전 고정",
       "addresses": ["F06"],
       "targets": ["philosophy/CLAIMS.md"],
-      "deliverable": "과제·비용 모형·허용 오차·비교 대상(역할 있는 incidence 그래프 포함)·판정 기준을 측정 전에 고정한 기록. Q04의 해소 조건.",
-      "verify": "기준이 측정 실행 커밋보다 앞선 커밋에 있음; 비교 대상에 무손실 대안 표현 포함"
+      "deliverable": "과제·비용 모형·허용 오차·비교 대상(역할 있는 incidence 그래프 포함)·판정 기준을 측정 전에 고정한 기록. Q04의 해소 조건. 실행 저장소와 무관하게 CHU가 소유한다.",
+      "verify": "기준이 측정 실행 커밋보다 앞선 커밋에 있음; 비교 대상에 무손실 대안 표현 포함",
+      "method": "naesengmoon"
     },
     {
-      "id": "O1", "kind": "task", "milestone": "M5", "layer": "tooling", "effort": 0.5, "status": "pending",
+      "id": "P4",
+      "kind": "task",
+      "milestone": "M4",
+      "layer": "research",
+      "effort": 1,
+      "status": "pending",
+      "method": "omc",
+      "title": "명제 I 비교를 입체운행구름 실험 틀에 연결",
+      "addresses": ["F06"],
+      "targets": ["WHY_HYPERGRAPH.md"],
+      "deliverable": "P3의 고정 기준을 OMC의 통제 비교 실험으로 실행해 달라는 요청과 그 결과의 판본 고정 참조. 실행은 OMC 소유.",
+      "verify": "OMC 쪽 실험 기록의 commit을 참조; 기준 커밋이 실행 커밋보다 앞섬; 실패·무개선도 보존"
+    },
+    {
+      "id": "O1",
+      "kind": "task",
+      "milestone": "M5",
+      "layer": "tooling",
+      "effort": 0.5,
+      "status": "pending",
       "title": "검사·도구 표면의 사용 실측",
       "addresses": ["F11"],
       "deliverable": "검사별로 과거 실행에서 실패를 검출한 횟수와 범위가 겹치는 검사를 정리한 축소 후보 목록. 삭제는 하지 않고 사용자에게 보고.",
-      "verify": "집계가 .chu/runs 의 report.json 에서 재현됨; 실행 기록이 없는 검사는 미측정으로 표기"
+      "verify": "집계가 .chu/runs 의 report.json 에서 재현됨; 실행 기록이 없는 검사는 미측정으로 표기",
+      "method": "occam"
     },
     {
-      "id": "V1", "kind": "gate", "milestone": "M6", "layer": "review", "effort": 0.5, "status": "pending",
+      "id": "V1",
+      "kind": "gate",
+      "milestone": "M6",
+      "layer": "review",
+      "effort": 0.5,
+      "status": "pending",
       "title": "재검증 1: 결정 없이 닫히는 발견",
       "deliverable": "F01·F03·F05·F08·F09·F10·F11에 대해 원래 evidence 명령을 다시 실행한 결과.",
-      "verify": "각 발견의 evidence 명령이 더 이상 결함을 재현하지 않음; ./chu check --json 전체 PASS"
+      "verify": "각 발견의 evidence 명령이 더 이상 결함을 재현하지 않음; ./chu check --json 전체 PASS",
+      "method": "naesengmoon"
     },
     {
-      "id": "V2", "kind": "gate", "milestone": "M6", "layer": "review", "effort": 0.5, "status": "pending",
+      "id": "V2",
+      "kind": "gate",
+      "milestone": "M6",
+      "layer": "review",
+      "effort": 0.5,
+      "status": "pending",
       "title": "재검증 2: 전체 발견 종결",
       "deliverable": "F02·F04·F06·F07을 포함한 전체 발견의 재실행 결과와 남은 공백.",
-      "verify": "독립 검토자가 같은 적대 질문을 다시 수행; ./chu check --json 전체 PASS"
+      "verify": "독립 검토자가 같은 적대 질문을 다시 수행; ./chu check --json 전체 PASS",
+      "method": "naesengmoon"
     }
   ],
   "hyperedges": [
-    {"id": "E01", "type": "requires", "tail": ["L1"], "head": ["L2", "L4"]},
-    {"id": "E02", "type": "requires", "tail": ["L1", "D1"], "head": ["L3"]},
-    {"id": "E03", "type": "requires", "tail": ["D1"], "head": ["S1"]},
-    {"id": "E04", "type": "requires", "tail": ["D2", "R1"], "head": ["P1"]},
-    {"id": "E05", "type": "requires", "tail": ["D3", "P1"], "head": ["P3"]},
-    {"id": "E06", "type": "requires", "tail": ["R1", "R2", "R3", "R4", "L2", "L4", "P2", "O1"], "head": ["V1"]},
-    {"id": "E07", "type": "requires", "tail": ["V1", "L3", "P1", "P3", "S1"], "head": ["V2"]}
+    {
+      "id": "E01",
+      "type": "requires",
+      "tail": ["L1"],
+      "head": ["L2", "L3", "L4"]
+    },
+    {
+      "id": "E02",
+      "type": "requires",
+      "tail": ["R1"],
+      "head": ["P1"]
+    },
+    {
+      "id": "E03",
+      "type": "requires",
+      "tail": ["P1"],
+      "head": ["P3"]
+    },
+    {
+      "id": "E04",
+      "type": "requires",
+      "tail": ["D3", "P3"],
+      "head": ["P4"]
+    },
+    {
+      "id": "E05",
+      "type": "requires",
+      "tail": ["R1", "R2", "R3", "R4", "L2", "L4", "P2", "O1"],
+      "head": ["V1"]
+    },
+    {
+      "id": "E06",
+      "type": "requires",
+      "tail": ["V1", "L3", "P1", "P3", "S1"],
+      "head": ["V2"]
+    }
   ]
 }

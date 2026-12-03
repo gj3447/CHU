@@ -30,6 +30,7 @@ AUTHORITIES = {"USER_PRIMARY", "SECONDARY_AI", "OWNER_INSTRUCTION", "UNSPECIFIED
 LIFECYCLES = {"CURRENT", "HISTORICAL", "REFERENCE", "PRESERVED"}
 ROLES = {"data", "ontology", "shapes", "queries", "source"}
 REMEDIATION = "engineering/rules-remediation.graph.json"
+METHODS = {"prometheus", "longinus", "occam", "eureka", "naesengmoon", "jaebaeman", "hades", "omc"}
 
 
 def sha(data):
@@ -315,6 +316,8 @@ def remediation(files):
             errors.append(f"{uid}: missing chu-plan/v1 field or invalid effort")
         if node.get("status") not in {"pending", "done"} or node.get("kind") not in {"task", "decision", "gate"}:
             errors.append(f"{uid}: invalid status or kind")
+        if node.get("method") not in METHODS:
+            errors.append(f"{uid}: method must be a registered bhgman method or omc")
         addressed = node.get("addresses", [])
         if node.get("kind") == "gate":
             if addressed:
@@ -396,7 +399,7 @@ def remediation(files):
                                 for shared in [sorted(set(nodes[a].get("targets", [])) & set(nodes[b].get("targets", [])))]
                                 if shared],
         "pending_effort_days": round(sum(nodes[uid]["effort"] for uid in open_), 2),
-        "nodes": {uid: {k: n[k] for k in ("kind", "status", "title", "verify")} for uid, n in nodes.items()},
+        "nodes": {uid: {k: n[k] for k in ("kind", "method", "status", "title", "verify")} for uid, n in nodes.items()},
         "edges": [{"tail": e["tail"], "head": e["head"]} for e in rows["hyperedges"]],
     }
     return errors, view

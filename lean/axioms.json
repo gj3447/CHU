@@ -1,0 +1,266 @@
+{
+ "schema": "chu-lean-axioms/v1",
+ "authority": "SECONDARY_AI",
+ "as_of": "2026-12-03",
+ "about": "lean/*.lean의 모든 axiom 선언과 분류. dependents는 고정 Lean이 #print axioms로 답한 의존 정리이며 base-type은 거의 모든 정리가 의존하므로 적지 않는다. 분류와 note는 AI 검토이고 공리의 참·거짓 판정이 아니다. 검사: ./chu check --only axiom-ledger --json",
+ "classes": {
+  "base-type": "불투명 기반 타입 선언",
+  "interface": "정의 없는 타입·함수 시그니처",
+  "cited-theorem": "외부 문헌 정리를 증명 없이 옮긴 것",
+  "physical-assumption": "물리 법칙을 가정으로 둔 것",
+  "unproved-claim": "이 저장소의 주장을 증명 없이 선언한 것",
+  "vacuous": "이름이 가리키는 내용을 결론이 진술하지 않는 것"
+ },
+ "files": {
+  "lean/AirplaneMan.lean": {
+   "axioms": {
+    "CHU": {
+     "class": "base-type",
+     "note": "불투명 기반 타입. 원소·구조·계산 절차를 주지 않는다. 파일마다 따로 선언되어 서로 다른 상수다."
+    }
+   }
+  },
+  "lean/AirplaneMan_CHU_Universe.lean": {
+   "axioms": {
+    "SymposiumCHU.Type0.CHU": {
+     "class": "base-type",
+     "note": "불투명 기반 타입. 원소·구조·계산 절차를 주지 않는다. 파일마다 따로 선언되어 서로 다른 상수다."
+    },
+    "SymposiumCHU.TypeU.CHU": {
+     "class": "base-type",
+     "note": "불투명 기반 타입. 원소·구조·계산 절차를 주지 않는다. 파일마다 따로 선언되어 서로 다른 상수다."
+    }
+   }
+  },
+  "lean/AirplaneMan_Gap3_Cover.lean": {
+   "axioms": {
+    "CHU": {
+     "class": "base-type",
+     "note": "불투명 기반 타입. 원소·구조·계산 절차를 주지 않는다. 파일마다 따로 선언되어 서로 다른 상수다."
+    },
+    "CHU_coverable": {
+     "class": "unproved-claim",
+     "note": "CHU를 덮는 Layer 1 family의 존재. 파일 주석대로 전체 조각 하나로 자명하게 성립할 수 있어 증명 대상이지 공리일 필요가 없다.",
+     "dependents": []
+    }
+   }
+  },
+  "lean/AirplaneMan_Gap4_Category.lean": {
+   "axioms": {
+    "CHU": {
+     "class": "base-type",
+     "note": "불투명 기반 타입. 원소·구조·계산 절차를 주지 않는다. 파일마다 따로 선언되어 서로 다른 상수다."
+    },
+    "JaebaeManInf": {
+     "class": "interface",
+     "note": "νF 타입의 인터페이스 선언. 구성은 JaebaeManInf.lean의 귀납 정의가 따로 한다.",
+     "dependents": []
+    },
+    "JaebaeManInf.unfold": {
+     "class": "interface",
+     "note": "νF coalgebra 구조 사상의 시그니처.",
+     "dependents": []
+    },
+    "JaebaeManInf.ana": {
+     "class": "interface",
+     "note": "anamorphism의 시그니처. 유일성·교환 법칙은 선언하지 않는다.",
+     "dependents": []
+    },
+    "selfGoverningExists": {
+     "class": "unproved-claim",
+     "note": "자기 자신을 governs하는 원소의 존재. 인터페이스 공리 위의 존재 주장이며 모형 구성으로 뒷받침되지 않았다.",
+     "dependents": []
+    }
+   }
+  },
+  "lean/AirplaneMan_Gap5_Cost.lean": {
+   "axioms": {
+    "CHU": {
+     "class": "base-type",
+     "note": "불투명 기반 타입. 원소·구조·계산 절차를 주지 않는다. 파일마다 따로 선언되어 서로 다른 상수다."
+    },
+    "hanoi_recursive_cost_bound": {
+     "class": "unproved-claim",
+     "note": "재귀 분할 비용 상한. 증명 없이 선언.",
+     "dependents": []
+    },
+    "landauer_principle": {
+     "class": "physical-assumption",
+     "note": "진술이 모든 Float e에 대해 e ≥ landauerBound(2.8704e-21)이다. 변수에 '비트 소거 에너지'라는 제약이 없어 e = 0에서 의도한 물리 법칙과 어긋난다.",
+     "dependents": []
+    },
+    "landauerCost_monotone": {
+     "class": "unproved-claim",
+     "note": "Float 곱의 단조성. 수학적으로는 그럴듯하나 증명 없이 선언.",
+     "dependents": []
+    },
+    "hanoi_information_shrinks": {
+     "class": "unproved-claim",
+     "note": "반복 축소가 1에 도달한다는 주장. 증명 없이 선언.",
+     "dependents": []
+    },
+    "metahumotonic_heat_death": {
+     "class": "vacuous",
+     "note": "결론 ∃ totalEnergy finalSize, finalSize ≤ 1 ∧ totalEnergy ≥ 0 이 j₀에 의존하지 않는다. 우주 종결에 관한 내용을 진술하지 않는다.",
+     "dependents": []
+    }
+   }
+  },
+  "lean/AirplaneMan_Gap6_MAB.lean": {
+   "axioms": {
+    "CHU": {
+     "class": "base-type",
+     "note": "불투명 기반 타입. 원소·구조·계산 절차를 주지 않는다. 파일마다 따로 선언되어 서로 다른 상수다."
+    },
+    "regret": {
+     "class": "interface",
+     "note": "해석 없는 함수 기호. 정의가 없어 아래 regret 한계 공리와 독립적으로는 아무 값도 고정하지 않는다.",
+     "dependents": []
+    },
+    "optimalMean": {
+     "class": "interface",
+     "note": "해석 없는 함수 기호.",
+     "dependents": []
+    },
+    "suboptGap": {
+     "class": "interface",
+     "note": "해석 없는 함수 기호.",
+     "dependents": []
+    },
+    "ucb1_regret_bound": {
+     "class": "cited-theorem",
+     "note": "Auer 외 2002 정리 1의 인용. regret이 해석 없는 기호라 원 정리의 확률 모형과 연결되지 않는다. 2026-05-02에 sorry에서 바꾼 것.",
+     "dependents": []
+    },
+    "lai_robbins_lower": {
+     "class": "cited-theorem",
+     "note": "Lai-Robbins 1985 하한의 인용. 원 정리의 uniformly good policy·비자명 gap 조건이 빠져 있어 모든 bandit에 대한 진술로는 원 정리보다 강하다.",
+     "dependents": []
+    },
+    "nonstationary_regret_bound": {
+     "class": "vacuous",
+     "note": "결론이 ∃ C : Float, C > 0 뿐이고 regret·T·changePoints를 언급하지 않는다. Garivier-Moulines 한계를 진술하지 않는다.",
+     "dependents": []
+    }
+   }
+  },
+  "lean/AirplaneMan_Uniqueness.lean": {
+   "axioms": {
+    "CHU": {
+     "class": "base-type",
+     "note": "불투명 기반 타입. 원소·구조·계산 절차를 주지 않는다. 파일마다 따로 선언되어 서로 다른 상수다."
+    }
+   }
+  },
+  "lean/AirplaneMan_v2.lean": {
+   "axioms": {
+    "CHU": {
+     "class": "base-type",
+     "note": "불투명 기반 타입. 원소·구조·계산 절차를 주지 않는다. 파일마다 따로 선언되어 서로 다른 상수다."
+    },
+    "selfLoop_fold": {
+     "class": "unproved-claim",
+     "note": "opaque selfLoop의 fold 등식. 자기참조 정리 3개의 결론이 이 가정에서 나온다.",
+     "dependents": [
+      "selfLoop_bisim_self",
+      "selfLoop_children_eq",
+      "selfLoop_isMetaHumotonic"
+     ]
+    },
+    "CHU_coverable": {
+     "class": "unproved-claim",
+     "note": "CHU를 덮는 Layer 1 family의 존재. 파일 주석대로 전체 조각 하나로 자명하게 성립할 수 있어 증명 대상이지 공리일 필요가 없다.",
+     "dependents": []
+    },
+    "regret": {
+     "class": "interface",
+     "note": "해석 없는 함수 기호. 정의가 없어 아래 regret 한계 공리와 독립적으로는 아무 값도 고정하지 않는다.",
+     "dependents": []
+    },
+    "optimalMean": {
+     "class": "interface",
+     "note": "해석 없는 함수 기호.",
+     "dependents": []
+    },
+    "suboptGap": {
+     "class": "interface",
+     "note": "해석 없는 함수 기호.",
+     "dependents": []
+    },
+    "ucb1_regret_bound": {
+     "class": "cited-theorem",
+     "note": "Auer 외 2002 정리 1의 인용. regret이 해석 없는 기호라 원 정리의 확률 모형과 연결되지 않는다. 2026-05-02에 sorry에서 바꾼 것.",
+     "dependents": []
+    },
+    "lai_robbins_lower": {
+     "class": "cited-theorem",
+     "note": "Lai-Robbins 1985 하한의 인용. 원 정리의 uniformly good policy·비자명 gap 조건이 빠져 있어 모든 bandit에 대한 진술로는 원 정리보다 강하다.",
+     "dependents": []
+    },
+    "nonstationary_regret_bound": {
+     "class": "vacuous",
+     "note": "결론이 ∃ C : Float, C > 0 뿐이고 regret·T·changePoints를 언급하지 않는다. Garivier-Moulines 한계를 진술하지 않는다.",
+     "dependents": []
+    },
+    "hanoi_recursive_cost_bound": {
+     "class": "unproved-claim",
+     "note": "재귀 분할 비용 상한. 증명 없이 선언.",
+     "dependents": []
+    },
+    "landauer_principle": {
+     "class": "physical-assumption",
+     "note": "진술이 모든 Float e에 대해 e ≥ landauerBound(2.8704e-21)이다. 변수에 '비트 소거 에너지'라는 제약이 없어 e = 0에서 의도한 물리 법칙과 어긋난다.",
+     "dependents": []
+    },
+    "landauerCost_monotone": {
+     "class": "unproved-claim",
+     "note": "Float 곱의 단조성. 수학적으로는 그럴듯하나 증명 없이 선언.",
+     "dependents": []
+    },
+    "hanoi_information_shrinks": {
+     "class": "unproved-claim",
+     "note": "반복 축소가 1에 도달한다는 주장. 증명 없이 선언.",
+     "dependents": []
+    },
+    "metahumotonic_heat_death": {
+     "class": "vacuous",
+     "note": "결론 ∃ totalEnergy finalSize, finalSize ≤ 1 ∧ totalEnergy ≥ 0 이 j₀에 의존하지 않는다. 우주 종결에 관한 내용을 진술하지 않는다.",
+     "dependents": []
+    }
+   }
+  },
+  "lean/CHU_WolframRewrite.lean": {
+   "axioms": {
+    "SymposiumCHU.Wolfram.CHU": {
+     "class": "base-type",
+     "note": "불투명 기반 타입. 원소·구조·계산 절차를 주지 않는다. 파일마다 따로 선언되어 서로 다른 상수다."
+    }
+   }
+  },
+  "lean/CompositeJaebaeECSTripleIso.lean": {
+   "axioms": {
+    "SymposiumTripleIso.JaebaeMan.CHU": {
+     "class": "base-type",
+     "note": "불투명 기반 타입. 원소·구조·계산 절차를 주지 않는다. 파일마다 따로 선언되어 서로 다른 상수다."
+    }
+   }
+  },
+  "lean/JaebaeManInf.lean": {
+   "axioms": {
+    "CHU": {
+     "class": "base-type",
+     "note": "불투명 기반 타입. 원소·구조·계산 절차를 주지 않는다. 파일마다 따로 선언되어 서로 다른 상수다."
+    },
+    "selfLoop_fold": {
+     "class": "unproved-claim",
+     "note": "opaque selfLoop의 fold 등식. 자기참조 정리 3개의 결론이 이 가정에서 나온다.",
+     "dependents": [
+      "selfLoop_bisim_self",
+      "selfLoop_children_eq",
+      "selfLoop_isMetaHumotonic"
+     ]
+    }
+   }
+  }
+ }
+}
