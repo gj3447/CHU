@@ -9,7 +9,7 @@ AirplaneMan_v2.lean — 재배맨 / 비행기맨 계층 통합 formalization (Ma
   Part 2 : Gap4 — Shape functor, Lambek iso, catamorphism
                                 ← AirplaneMan_Gap4_Category.lean
                                   (νF axiom interface는 Part 3의 concrete로 대체)
-  Part 3 : Gap1 — JaebaeManInf (νF), selfLoop, Bisim, isMetaHumotonic
+  Part 3 : Gap1 — JaebaeManInf (순환 그래프 모델), selfLoop, Bisim, isMetaHumotonic
                                 ← JaebaeManInf.lean
   Part 4 : Gap3 — Set, coversAll, CHU_coverable
                                 ← AirplaneMan_Gap3_Cover.lean
@@ -36,15 +36,14 @@ AirplaneMan_v2.lean — 재배맨 / 비행기맨 계층 통합 formalization (Ma
   공식 해석 (2026-04-19 확정):
   비행기맨 = 공리 12 (메타휴모토닉)
          = νF (terminal F-coalgebra)
-         = Part 3의 JaebaeManInf + selfLoop + isMetaHumotonic
 
   공리 11 (자존자, μF) 모델은 Part 1-2에 보존되지만, 이는 공리 12의
   "자존자+특이점" 중 자존자 부분만 포착하는 약한 해석. 비행기맨의
   "특이점/종결" 성격은 νF terminal coalgebra로만 정확 대응.
 
-  결정 근거: selfLoop이 자기자신을 governs하는 재배맨으로 Lean에서
-  증명 가능 (Part 3). isMetaHumotonic(selfLoop) Park induction 통과.
   사용자 직관 "단 하나의 재배맨 = 모든 만물 지배" = universal terminal.
+  현재 Part 3은 selfLoop의 후속 노드가 자기 자신임과 isMetaHumotonic selfLoop을
+  증명한다. 이 모델에서 종단 coalgebra의 보편성은 열린 문제다.
 ════════════════════════════════════════════════════════════════════════
 -/
 
@@ -283,135 +282,103 @@ theorem axiom11_atomic_not_self (p : CHUPiece) :
   intro ⟨_, h⟩; simp [JBMunfold] at h
 
 -- ============================================================
--- Part 3 — Gap1: JaebaeManInf (νF), selfLoop, Bisim, isMetaHumotonic
+-- Part 3 — Gap1: JaebaeManInf (순환 그래프 모델), selfLoop, Bisim, isMetaHumotonic
 --   출처: JaebaeManInf.lean
 --   (Gap4의 axiom JaebaeManInf interface를 여기 concrete로 대체)
 -- ============================================================
 
-/-
-  Thunk 로 laziness 주입 — kernel 은 strict 하게 소비되지 않는 한 재귀를 막지
-  않으므로, 같은 타입이 자기 자신을 계산적으로 포함할 수 있다.
-  `genSizeOfSpec false` 를 JaebaeManInf 선언 한정으로 제한. μF 쪽 JaebaeMan 의
-  기본 sizeOf 는 건드리지 않는다.
--/
-
--- JaebaeManInf : 재배맨의 νF 버전 (Thunk 로 laziness).
 set_option genSizeOfSpec false in
-/-- JaebaeManInf : 재배맨의 νF 버전 (Thunk 로 laziness). -/
+/-- 유한 생성자와, 전이표의 한 노드를 가리키는 그래프 상태. -/
 inductive JaebaeManInf : Type where
-  | atomic  : CHUPiece → JaebaeManInf
+  | atomic : CHUPiece → JaebaeManInf
   | governs : Thunk (List JaebaeManInf) → JaebaeManInf
+  | graph (step : Nat → CHUPiece ⊕ List Nat) (node : Nat)
 
 namespace JaebaeManInf
 
-/-- Thunk 를 한 번 force 하여 자식을 읽는다. -/
-def children : JaebaeManInf → List JaebaeManInf
-  | .atomic _   => []
-  | .governs ts => ts.get
+/-- 한 층을 관찰한다. 그래프의 자식은 같은 전이표 안의 후속 노드를 가리킨다. -/
+def observe : JaebaeManInf → CHUPiece ⊕ List JaebaeManInf
+  | .atomic p => .inl p
+  | .governs ts => .inr ts.get
+  | .graph step node => match step node with
+    | .inl p => .inl p
+    | .inr nodes => .inr (nodes.map (.graph step))
+
+def children (j : JaebaeManInf) : List JaebaeManInf :=
+  match j.observe with
+  | .inl _ => []
+  | .inr js => js
 
 end JaebaeManInf
 
 instance : Inhabited JaebaeManInf := ⟨.atomic (fun _ => False)⟩
 
--- ===== 자기참조 재배맨 — opaque + axiom fold (AFA 스타일) =====
+/-- 노드 0의 유일한 후속 노드는 0이다. -/
+def selfLoop : JaebaeManInf := .graph (fun _ => .inr [0]) 0
 
-opaque selfLoop : JaebaeManInf
+theorem selfLoop_fold : selfLoop.observe = .inr [selfLoop] := rfl
 
-/-- 자기참조 공리: selfLoop 을 열면 자식이 [selfLoop]. (AFA 스타일) -/
-axiom selfLoop_fold :
-  selfLoop = .governs (Thunk.mk (fun _ => [selfLoop]))
-
--- ===== covers — greatest fixpoint (Prop) 을 coinductive 로 =====
-
-/--
-`CoCovers j x` : 재배맨 j 가 CHU 원소 x 를 덮는다.
-μF 버전과 달리 νF 는 자식 트리가 무한할 수 있어 구조재귀 불가.
-coinductive 로 greatest fixpoint 을 잡는다.
--/
+/-- 무한히 펼칠 수 있는 그래프에서 조각의 덮임을 여귀납적으로 관찰한다. -/
 coinductive CoCovers : JaebaeManInf → CHU → Prop where
-  | atomic  : ∀ (p : CHUPiece) (x : CHU), p x → CoCovers (.atomic p) x
-  | governs : ∀ (ts : Thunk (List JaebaeManInf)) (x : CHU) (j : JaebaeManInf),
-      j ∈ ts.get → CoCovers j x → CoCovers (.governs ts) x
+  | observedAtomic {j p x} : j.observe = .inl p → p x → CoCovers j x
+  | observedChildren {j js child x} :
+      j.observe = .inr js → child ∈ js → CoCovers child x → CoCovers j x
 
--- ===== Bisimulation — native mutual coinductive =====
+theorem CoCovers.atomic (p : CHUPiece) (x : CHU) (h : p x) : CoCovers (.atomic p) x :=
+  .observedAtomic rfl h
+
+theorem CoCovers.governs (ts : Thunk (List JaebaeManInf)) (x : CHU) (j : JaebaeManInf)
+    (hmem : j ∈ ts.get) (h : CoCovers j x) : CoCovers (.governs ts) x :=
+  .observedChildren rfl hmem h
 
 mutual
-  /-- Bisim : 두 재배맨이 관찰적으로 같다. -/
+  /-- 원자는 같은 술어를 관찰하고, 분기는 자식 목록이 점별로 쌍모사한다. -/
   coinductive Bisim : JaebaeManInf → JaebaeManInf → Prop where
-    | atomic  : ∀ p, Bisim (.atomic p) (.atomic p)
-    | governs : ∀ ts₁ ts₂,
-        BisimList ts₁.get ts₂.get →
-        Bisim (.governs ts₁) (.governs ts₂)
+    | observedAtomic {a b p} : a.observe = .inl p → b.observe = .inl p → Bisim a b
+    | observedChildren {a b as bs} :
+        a.observe = .inr as → b.observe = .inr bs → BisimList as bs → Bisim a b
 
-  /-- BisimList : 자식 리스트의 점별 bisim. -/
   coinductive BisimList : List JaebaeManInf → List JaebaeManInf → Prop where
-    | nil  : BisimList [] []
+    | nil : BisimList [] []
     | cons : ∀ a b as bs,
-        Bisim a b → BisimList as bs →
-        BisimList (a :: as) (b :: bs)
+        Bisim a b → BisimList as bs → BisimList (a :: as) (b :: bs)
 end
 
--- ===== 공리12 isMetaHumotonic : 자존자 ∧ 특이점 =====
+theorem Bisim.atomic (p : CHUPiece) : Bisim (.atomic p) (.atomic p) :=
+  .observedAtomic rfl rfl
 
-/--
-메타휴모토닉 조건: "자기자신을 (bisim 의미로) 자식 트리 어딘가에 포함".
-(a) Bisim child j           : 자기참조 고리
-(b) isMetaHumotonic child  : 무한 하강
-greatest fixpoint 이므로 "항상 (a) 또는 (b) 로 다시 만남" 이 보장된다.
--/
+theorem Bisim.governs (as bs : Thunk (List JaebaeManInf)) (h : BisimList as.get bs.get) :
+    Bisim (.governs as) (.governs bs) := .observedChildren rfl rfl h
+
+/-- 자식이 자신과 쌍모사하거나 다시 같은 성질을 가지면 메타휴모토닉이다. -/
 coinductive isMetaHumotonic : JaebaeManInf → Prop where
   | fold : ∀ j child,
       child ∈ j.children →
       (Bisim child j ∨ isMetaHumotonic child) →
       isMetaHumotonic j
 
--- ===== selfLoop 의 자기참조성 증명 =====
+theorem selfLoop_children_eq : selfLoop.children = [selfLoop] := rfl
 
-/-- selfLoop.children = [selfLoop] (fold 공리로부터). -/
-theorem selfLoop_children_eq : selfLoop.children = [selfLoop] := by
-  conv => lhs; rw [selfLoop_fold]
-  rfl
-
-/-- selfLoop 는 자기자신과 bisim. Park induction (제대로 된 invariant). -/
 theorem selfLoop_bisim_self : Bisim selfLoop selfLoop := by
   apply Bisim.coinduct
     (pred_1 := fun a b => a = selfLoop ∧ b = selfLoop)
     (pred_2 := fun as bs =>
         (as = [] ∧ bs = []) ∨ (as = [selfLoop] ∧ bs = [selfLoop]))
-  · -- Bisim step : governs 분기
-    rintro a b ⟨rfl, rfl⟩
+  · rintro _ _ ⟨rfl, rfl⟩
     right
-    refine ⟨Thunk.mk (fun _ => [selfLoop]), Thunk.mk (fun _ => [selfLoop]),
-            ?_, ?_, ?_⟩
-    · right; exact ⟨rfl, rfl⟩
-    · exact selfLoop_fold
-    · exact selfLoop_fold
-  · -- BisimList step
-    rintro as bs (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩)
-    · left; exact ⟨rfl, rfl⟩
-    · right
-      refine ⟨selfLoop, selfLoop, [], [], ?_, ?_, rfl, rfl⟩
-      · exact ⟨rfl, rfl⟩
-      · left; exact ⟨rfl, rfl⟩
+    exact ⟨[selfLoop], [selfLoop], selfLoop_fold, selfLoop_fold, Or.inr ⟨rfl, rfl⟩⟩
+  · rintro _ _ (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩)
+    · exact Or.inl ⟨rfl, rfl⟩
+    · exact Or.inr ⟨selfLoop, selfLoop, [], [], ⟨rfl, rfl⟩, Or.inl ⟨rfl, rfl⟩, rfl, rfl⟩
   · exact ⟨rfl, rfl⟩
 
-/-- selfLoop 는 메타휴모토닉. -/
-theorem selfLoop_isMetaHumotonic : isMetaHumotonic selfLoop := by
-  apply isMetaHumotonic.coinduct (pred := fun j => j = selfLoop)
-  · intro j hj
-    subst hj
-    refine ⟨selfLoop, ?_, ?_⟩
-    · rw [selfLoop_children_eq]; simp
-    · exact Or.inr rfl
-  · rfl
+theorem selfLoop_isMetaHumotonic : isMetaHumotonic selfLoop :=
+  .fold selfLoop selfLoop (by rw [selfLoop_children_eq]; simp) (Or.inl selfLoop_bisim_self)
 
-/-- atomic 재배맨은 자식이 없어 자기참조 불가 → 메타휴모토닉 아님. -/
-theorem atomic_not_meta (p : CHUPiece) :
-    ¬ isMetaHumotonic (.atomic p) := by
+theorem atomic_not_meta (p : CHUPiece) : ¬ isMetaHumotonic (.atomic p) := by
   intro h
   cases h with
-  | fold _ child hmem _ =>
-      simp [JaebaeManInf.children] at hmem
+  | fold _ child hmem _ => exact List.not_mem_nil hmem
 
 -- ============================================================
 -- Part 4 — Gap3: Set, coversAll, CHU_coverable
@@ -877,10 +844,37 @@ theorem atomic_split_halves_ideal (n : Nat) :
     exact Nat.le_trans t half_bound
   omega
 
-/-- **재귀 적용**: 비행기맨 하노이탑. -/
-axiom hanoi_recursive_cost_bound :
-  ∀ (n k : Nat), k ≥ 1 → n ≥ 2^k →
-    ∃ (j : JaebaeMan), j.size = n ∧ j.cost ≤ n * n / (2 ^ k) + n * k
+mutual
+  /-- 모든 원자는 비용 1을 기여한다. -/
+  theorem JaebaeMan.size_le_cost : ∀ j : JaebaeMan, j.size ≤ j.cost
+    | .atomic _ => Nat.le_refl 1
+    | .governs js => Nat.le_trans (JaebaeMan.sizeList_le_costList js) (Nat.le_add_right _ _)
+
+  theorem JaebaeMan.sizeList_le_costList : ∀ js : List JaebaeMan,
+      JaebaeMan.sizeList js ≤ JaebaeMan.costList js
+    | [] => Nat.le_refl 0
+    | j :: js => Nat.add_le_add (JaebaeMan.size_le_cost j) (JaebaeMan.sizeList_le_costList js)
+end
+
+/-- 크기 2 이상인 구조는 반드시 분기이므로 루트에서만 n², 원자들에서 적어도 n을 쓴다. -/
+theorem cost_lower_bound (j : JaebaeMan) (hn : 2 ≤ j.size) :
+    j.size + j.size * j.size ≤ j.cost := by
+  cases j with
+  | atomic p => exact absurd hn (by decide : ¬ (2 ≤ 1))
+  | governs js => exact Nat.add_le_add_right (JaebaeMan.sizeList_le_costList js) _
+
+/-- 같은 술어의 원자 n개를 한 루트 아래 두면 비용 n + n²에 정확히 도달한다. -/
+theorem flat_cost_attained (p : CHUPiece) (n : Nat) :
+    let j := JaebaeMan.governs (List.replicate n (.atomic p))
+    j.size = n ∧ j.cost = n + n * n := by
+  have counts : JaebaeMan.sizeList (List.replicate n (.atomic p)) = n ∧
+      JaebaeMan.costList (List.replicate n (.atomic p)) = n := by
+    induction n with
+    | zero => exact ⟨rfl, rfl⟩
+    | succ n ih =>
+      simp [List.replicate_succ, JaebaeMan.sizeList, JaebaeMan.costList,
+            JaebaeMan.size, JaebaeMan.cost, ih.1, ih.2, Nat.add_comm]
+  exact ⟨counts.1, by simp only [JaebaeMan.cost, counts.1, counts.2]⟩
 
 -- ===== Landauer 원리 =====
 
@@ -943,7 +937,7 @@ theorem cost_chain_sketch : True := trivial
 결론:
   * Part 0–1: JaebaeMan (μF) 기본 구조 + 비행기맨 정의.
   * Part 2 : F-algebra / Lambek iso / cata — categorical framework.
-  * Part 3 : JaebaeManInf (νF) + Bisim + 공리12 isMetaHumotonic.
+  * Part 3 : JaebaeManInf (순환 그래프 모델) + Bisim + 공리12 isMetaHumotonic.
   * Part 4 : Gap3 — Layer 1 family open cover.
   * Part 5 : Gap2 — 유일성 3종 (extensional/structural/quotient).
   * Part 6 : Gap6 — MAB / UCB1 dispatch iso.

@@ -38,16 +38,21 @@
 
 ## Lean 근거의 공리 의존
 
-2026-12-03 · `SECONDARY_AI`. [`lean/axioms.json`](../lean/axioms.json)은 `lean/` 11개 파일의 `axiom` 선언 42개를 분류하고,
+2026-12-06 · `SECONDARY_AI`. [`lean/axioms.json`](../lean/axioms.json)은 `lean/` 11개 파일의 `axiom` 선언 38개를 분류하고,
 고정 Lean이 `#print axioms`로 답한 의존 정리를 기록한다. `./chu check --only axiom-ledger --json`이 장부와 소스를 대조한다.
 
 - 정리들이 의존하는 것은 파일마다 따로 선언한 불투명 타입 `CHU`(12개)와 Lean 표준 공리(`propext`, `Quot.sound`, `Classical.choice`)다.
   파일끼리 import하지 않으므로 서로 다른 파일의 정리는 같은 `CHU`에 대한 것이 아니다. 예외는 통합본 `AirplaneMan_v2.lean`으로,
   6개 파일의 정리 전부와 Uniqueness의 14개를 하나의 `CHU` 아래 담는다. Wolfram 재작성(9)·Composite 동형(6)·Universe(2)는 따로 있다.
-- 기반 타입이 아닌 공리 30개 중 정리가 실제로 의존하는 것은 `selfLoop_fold`뿐이다(두 파일, 자기참조 정리 3개씩).
-  자기참조 재배맨의 존재는 증명한 것이 아니라 가정한 것이다.
-- 나머지 28개(비용 상한, Landauer, regret 한계, 덮개 존재 등)는 어떤 정리에도 쓰이지 않는다. 이들은 결과가 아니라
-  선언된 진술이다. 문서에서 이 내용을 "Lean으로 검증"이라고 쓰지 않는다. 그중 `nonstationary_regret_bound`·`metahumotonic_heat_death`
+- 기존 `selfLoop_fold`는 귀납형의 값과 그 값을 담은 생성자를 같다고 두었다. 첫 자식을 따라 잰 깊이에 적용하면 `d = d + 1`이 된다.
+  현재 `selfLoop`는 노드 0에서 0으로 돌아오는 그래프다. 한 단계 관찰한 결과가 `.inr [selfLoop]`라는 정리 `selfLoop_fold`는
+  기반 타입 `CHU`에만 의존한다. 자기 쌍모사와 메타휴모토닉 정리는 여기에 Lean 표준 공리 세 개를 사용한다.
+  종단 coalgebra의 보편성은 열린 문제다. 2026-05-03의 AFA·Park 문서는 당시 형식화에 대한 해석을 보존한다.
+- 기존 `hanoi_recursive_cost_bound`는 크기 4, 분할 깊이 1에서 비용 12 이하를 요구했다. 현재 비용 정의에서는
+  크기 `n ≥ 2`인 모든 구조가 루트에서 `n²`, 원자들에서 적어도 `n`을 쓴다(`cost_lower_bound`, 기반 타입 `CHU`).
+  원자 `n`개를 한 루트에 놓으면 정확히 `n + n²`에 도달한다(`flat_cost_attained`, `CHU`와 표준 공리 `propext`).
+  크기 4의 최소비용은 20이다. 통합본과 개별 파일 모두에서 [같은 회귀 검사](../tests/test_lean_axioms.py)를 실행한다.
+- 남은 비기반 공리 26개는 장부의 의존 조회에서 어떤 정리에도 쓰이지 않는다. 그중 `nonstationary_regret_bound`·`metahumotonic_heat_death`
   (각 두 파일)는 결론이 이름이 가리키는 내용을 진술하지 않고, `landauer_principle`은 변수에 제약이 없어 의도한 물리 법칙과 다르다.
 - C05·C06·C07의 근거인 [boundary probe](boundary_probes.lean)는 새 공리를 추가하지 않는다.
 - 3대원칙 ①②③의 근거인 HSWM `formal/` 14개 모듈은 이 장부의 범위 밖이다. "sorry 0, 신규 axiom 0"은 2026-09-29 관측이며

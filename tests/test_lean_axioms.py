@@ -3,7 +3,7 @@ import shutil
 
 import pytest
 
-from check_lean_axioms import ROOT, check, declarations, strip_comments
+from check_lean_axioms import ROOT, STANDARD, check, declarations, dependencies, strip_comments
 
 
 def copy(tmp_path):
@@ -14,8 +14,49 @@ def copy(tmp_path):
 def test_ledger_names_every_axiom_declaration():
     report = check(with_dependencies=False)
     assert report["ok"], report["errors"]
-    assert report["files"] == 11 and report["axioms"] == 42
+    assert report["files"] == 11 and report["axioms"] == 38
     assert report["by_class"]["base-type"] == 12  # one opaque CHU per file, two in the universe file
+
+
+LOOP_PROBE = """
+theorem loop_observation_regression :
+    selfLoop.observe = .inr [selfLoop] ∧
+    selfLoop ≠ .governs (Thunk.mk (fun _ => [selfLoop])) ∧
+    Bisim selfLoop selfLoop ∧ isMetaHumotonic selfLoop := by
+  refine ⟨selfLoop_fold, ?_, selfLoop_bisim_self, selfLoop_isMetaHumotonic⟩
+  intro h
+  cases h
+
+theorem two_node_cycle_regression :
+    let step := fun n : Nat => (Sum.inr [1 - n] : CHUPiece ⊕ List Nat)
+    (JaebaeManInf.graph step 0).children = [.graph step 1] ∧
+    (JaebaeManInf.graph step 1).children = [.graph step 0] := ⟨rfl, rfl⟩
+"""
+
+COST_PROBE = """
+theorem size_four_cost_regression (p : CHUPiece) :
+    (¬ ∃ j : JaebaeMan, j.size = 4 ∧ j.cost ≤ 12) ∧
+    (∃ j : JaebaeMan, j.size = 4 ∧ j.cost = 20) := by
+  constructor
+  · rintro ⟨j, hsize, hcost⟩
+    have lower := cost_lower_bound j (by omega)
+    rw [hsize] at lower
+    omega
+  · exact ⟨_, flat_cost_attained p 4⟩
+"""
+
+
+@pytest.mark.parametrize(("filename", "probe"), [
+    ("JaebaeManInf.lean", LOOP_PROBE),
+    ("AirplaneMan_Gap5_Cost.lean", COST_PROBE),
+    ("AirplaneMan_v2.lean", LOOP_PROBE + COST_PROBE),
+])
+def test_self_reference_and_cost_counterexamples(filename, probe):
+    path = ROOT / "lean" / filename
+    _, theorems = declarations(probe)
+    used = dependencies(path, path.read_text() + probe, theorems, timeout=120)
+    for name in theorems:
+        assert used[name] <= STANDARD | {"CHU"}, (name, used[name])
 
 
 def test_parser_ignores_comments_and_qualifies_namespaces():

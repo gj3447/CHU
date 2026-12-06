@@ -1,7 +1,7 @@
 {
  "schema": "chu-lean-axioms/v1",
  "authority": "SECONDARY_AI",
- "as_of": "2026-12-03",
+ "as_of": "2026-12-06",
  "about": "lean/*.lean의 모든 axiom 선언과 분류. dependents는 고정 Lean이 #print axioms로 답한 의존 정리이며 base-type은 거의 모든 정리가 의존하므로 적지 않는다. 분류와 note는 AI 검토이고 공리의 참·거짓 판정이 아니다. 검사: ./chu check --only axiom-ledger --json",
  "classes": {
   "base-type": "불투명 기반 타입 선언",
@@ -53,7 +53,7 @@
     },
     "JaebaeManInf": {
      "class": "interface",
-     "note": "νF 타입의 인터페이스 선언. 구성은 JaebaeManInf.lean의 귀납 정의가 따로 한다.",
+     "note": "νF 타입의 인터페이스 선언. JaebaeManInf.lean은 관찰 가능한 그래프 상태와 자기참조 사례를 구성하며 종단성은 열린 문제다.",
      "dependents": []
     },
     "JaebaeManInf.unfold": {
@@ -78,11 +78,6 @@
     "CHU": {
      "class": "base-type",
      "note": "불투명 기반 타입. 원소·구조·계산 절차를 주지 않는다. 파일마다 따로 선언되어 서로 다른 상수다."
-    },
-    "hanoi_recursive_cost_bound": {
-     "class": "unproved-claim",
-     "note": "재귀 분할 비용 상한. 증명 없이 선언.",
-     "dependents": []
     },
     "landauer_principle": {
      "class": "physical-assumption",
@@ -158,15 +153,6 @@
      "class": "base-type",
      "note": "불투명 기반 타입. 원소·구조·계산 절차를 주지 않는다. 파일마다 따로 선언되어 서로 다른 상수다."
     },
-    "selfLoop_fold": {
-     "class": "unproved-claim",
-     "note": "opaque selfLoop의 fold 등식. 자기참조 정리 3개의 결론이 이 가정에서 나온다.",
-     "dependents": [
-      "selfLoop_bisim_self",
-      "selfLoop_children_eq",
-      "selfLoop_isMetaHumotonic"
-     ]
-    },
     "CHU_coverable": {
      "class": "unproved-claim",
      "note": "CHU를 덮는 Layer 1 family의 존재. 파일 주석대로 전체 조각 하나로 자명하게 성립할 수 있어 증명 대상이지 공리일 필요가 없다.",
@@ -200,11 +186,6 @@
     "nonstationary_regret_bound": {
      "class": "vacuous",
      "note": "결론이 ∃ C : Float, C > 0 뿐이고 regret·T·changePoints를 언급하지 않는다. Garivier-Moulines 한계를 진술하지 않는다.",
-     "dependents": []
-    },
-    "hanoi_recursive_cost_bound": {
-     "class": "unproved-claim",
-     "note": "재귀 분할 비용 상한. 증명 없이 선언.",
      "dependents": []
     },
     "landauer_principle": {
@@ -250,15 +231,6 @@
     "CHU": {
      "class": "base-type",
      "note": "불투명 기반 타입. 원소·구조·계산 절차를 주지 않는다. 파일마다 따로 선언되어 서로 다른 상수다."
-    },
-    "selfLoop_fold": {
-     "class": "unproved-claim",
-     "note": "opaque selfLoop의 fold 등식. 자기참조 정리 3개의 결론이 이 가정에서 나온다.",
-     "dependents": [
-      "selfLoop_bisim_self",
-      "selfLoop_children_eq",
-      "selfLoop_isMetaHumotonic"
-     ]
     }
    }
   }

@@ -162,15 +162,37 @@ theorem atomic_split_halves_ideal (n : Nat) :
     exact Nat.le_trans t half_bound
   omega
 
-/--
-  **재귀 적용**: 비행기맨 하노이탑.
-  level k에서 cost 상한은 대략 n² / 2^k.
-  (master theorem T(n) = 2 T(n/2) + O(n) → O(n log n)에 필적.)
-  statement-only (증명은 induction over depth 필요).
--/
-axiom hanoi_recursive_cost_bound :
-  ∀ (n k : Nat), k ≥ 1 → n ≥ 2^k →
-    ∃ (j : JaebaeMan), j.size = n ∧ j.cost ≤ n * n / (2 ^ k) + n * k
+mutual
+  /-- 모든 원자는 비용 1을 기여한다. -/
+  theorem JaebaeMan.size_le_cost : ∀ j : JaebaeMan, j.size ≤ j.cost
+    | .atomic _ => Nat.le_refl 1
+    | .governs js => Nat.le_trans (JaebaeMan.sizeList_le_costList js) (Nat.le_add_right _ _)
+
+  theorem JaebaeMan.sizeList_le_costList : ∀ js : List JaebaeMan,
+      JaebaeMan.sizeList js ≤ JaebaeMan.costList js
+    | [] => Nat.le_refl 0
+    | j :: js => Nat.add_le_add (JaebaeMan.size_le_cost j) (JaebaeMan.sizeList_le_costList js)
+end
+
+/-- 크기 2 이상인 구조는 반드시 분기이므로 루트에서만 n², 원자들에서 적어도 n을 쓴다. -/
+theorem cost_lower_bound (j : JaebaeMan) (hn : 2 ≤ j.size) :
+    j.size + j.size * j.size ≤ j.cost := by
+  cases j with
+  | atomic p => exact absurd hn (by decide : ¬ (2 ≤ 1))
+  | governs js => exact Nat.add_le_add_right (JaebaeMan.sizeList_le_costList js) _
+
+/-- 같은 술어의 원자 n개를 한 루트 아래 두면 비용 n + n²에 정확히 도달한다. -/
+theorem flat_cost_attained (p : CHUPiece) (n : Nat) :
+    let j := JaebaeMan.governs (List.replicate n (.atomic p))
+    j.size = n ∧ j.cost = n + n * n := by
+  have counts : JaebaeMan.sizeList (List.replicate n (.atomic p)) = n ∧
+      JaebaeMan.costList (List.replicate n (.atomic p)) = n := by
+    induction n with
+    | zero => exact ⟨rfl, rfl⟩
+    | succ n ih =>
+      simp [List.replicate_succ, JaebaeMan.sizeList, JaebaeMan.costList,
+            JaebaeMan.size, JaebaeMan.cost, ih.1, ih.2, Nat.add_comm]
+  exact ⟨counts.1, by simp only [JaebaeMan.cost, counts.1, counts.2]⟩
 
 -- ===== Landauer 원리 =====
 
