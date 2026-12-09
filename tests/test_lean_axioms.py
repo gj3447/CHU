@@ -46,10 +46,22 @@ theorem size_four_cost_regression (p : CHUPiece) :
 """
 
 
+CONSOLIDATED_PROBE = """
+theorem finite_atom_cannot_observe_self_loop (embed : JaebaeMan → JaebaeManInf) (p : CHUPiece) :
+    let observed := JBShape.map embed (JaebaeMan.toInfCoalg (.atomic p))
+    observed = .inl p ∧ observed ≠ selfLoop.observe := by
+  constructor
+  · rfl
+  · rw [selfLoop_fold]
+    intro h
+    cases h
+"""
+
+
 @pytest.mark.parametrize(("filename", "probe"), [
     ("JaebaeManInf.lean", LOOP_PROBE),
     ("AirplaneMan_Gap5_Cost.lean", COST_PROBE),
-    ("AirplaneMan_v2.lean", LOOP_PROBE + COST_PROBE),
+    ("AirplaneMan_v2.lean", LOOP_PROBE + COST_PROBE + CONSOLIDATED_PROBE),
 ])
 def test_self_reference_and_cost_counterexamples(filename, probe):
     path = ROOT / "lean" / filename
