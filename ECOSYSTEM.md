@@ -5,7 +5,7 @@
 | 저장소 | 한 줄 정체성 | 권위 |
 |---|---|---|
 | [**CHU**](https://github.com/gj3447/CHU) | 계산가능한 모든 것을 포괄하는 개념; 인지는 필수조건이 아님 | SECONDARY_AI 해석 ([최신 원문](canon/sources/USER_PRIMARY_CHU_COMPUTABLE_SCOPE_2026-10-12.txt), [과거 범위](canon/sources/USER_PRIMARY_CHU_HSWM_SCOPE_2026-09-27.txt)) |
-| [**CHU_OS**](https://github.com/gj3447/CHU_OS) | 별도 저장소의 컴퓨터 기반 운영체제 구현; CHU에는 호환 경로가 남음 | SECONDARY_AI 해석 ([명명 원문](canon/sources/USER_PRIMARY_CHU_CHU_OS_2026-10-12.txt), [이관 상태](docs/CHU_CHU_OS_REPOSITORY_SPLIT.md)) |
+| [**CHU_OS**](https://github.com/gj3447/CHU_OS) | 별도 저장소의 컴퓨터 기반 운영체제 구현. CHU에는 이론 검사용 Rust 프로토타입과 분리 시점의 참조 명세가 있다. | SECONDARY_AI 해석 ([명명 원문](canon/sources/USER_PRIMARY_CHU_CHU_OS_2026-10-12.txt), [이관 상태](docs/CHU_CHU_OS_REPOSITORY_SPLIT.md)) |
 | [**HSWM**](https://github.com/gj3447/HSWM) | CHU 안의 **LLM 전용** 하이퍼그래프 AI — Semantic Weight 그래프가 상태, LLM이 국소 연산자 | USER_PRIMARY ([범위](canon/sources/USER_PRIMARY_CHU_HSWM_SCOPE_2026-09-27.txt)) |
 | [**USL**](https://github.com/gj3447/USL) | Universal Semantic Link — 서로 다른 시스템의 자원을 **의미 + 이름 있는 역할 + 실제 참조**로 묶는 n항 연결 문법·바인딩 도구 (자체 DB 없음) | USL README |
 
@@ -33,11 +33,19 @@ flowchart TB
 | **USL ↔ HSWM** | HSWM 연결 실행 전에는 USL 작업환경 등록·소유자 승인·도달성 확인이 필요하다(공통 AGENTS 블록). USL `connections/hswm/`이 HSWM 연구 자료를 바인딩한다. |
 | **HSWM → CHU** | 3대원칙의 계산적 핵심은 HSWM `formal/`에서 Lean 검증됐고 CHU는 그것을 링크로 인용한다 ([증명 상태](canon/AI_NATIVE_THREE_PRINCIPLES.md#증명-상태-2026-09-29-재검증)). |
 
+## 비행기맨을 업무 영역의 CHU에 적용할 때
+
+비행기맨의 사용자 원문은 **성부**를 에이전트 아키텍처, **성자**를 HSWM 프로그래밍, **성령**을 MCP·CLI 도구로 둔다. 도메인 지식은 성자에서 시작한다. CHU 자체의 범위는 계산가능 하이퍼우주이며, 이 저장소는 그 개념의 원문과 형식화를 소유한다. 아래 설명은 비행기맨으로 업무를 수행하는 도메인 CHU에 대한 공학적 대응이다. [위격별 사용자 원문](https://github.com/gj3447/bhgman/blob/28d282be9467a98c868452a7350ba7b2a45cb43c/provenance/20261203-trinity-user.txt) · [도메인 지식에 관한 사용자 원문](https://github.com/gj3447/bhgman/blob/28d282be9467a98c868452a7350ba7b2a45cb43c/provenance/20261206-trinity-domain-user.txt) · [CHU의 범위](canon/CHU_AND_CHU_OS.md)
+
+도메인 CHU에는 **무엇을 어떤 근거로 판단할지**와 **그 근거를 어느 도구로 얻을지**를 연결한다. 성자는 입력의 적용 범위와 진행·보류 기준을 선언한다. 성령의 모니터는 대상 판본과 관측값을 돌려주고, 콘트롤러는 권한이 있는 변경을 수행한다. 성부는 프로그램과 작업을 연결하고 권한·중단·재개를 관리한다. 각 도구의 구현과 공통 실행기는 그 소유 저장소에서 연결해 쓸 수 있다. [위격별 책임과 실행 예](https://github.com/gj3447/bhgman/blob/28d282be9467a98c868452a7350ba7b2a45cb43c/docs/RESEARCH_ATLAS.md#trinity)
+
+예를 들어 비행기맨의 `check-report` 사례에서는 `unit`과 `integration` 보고서가 모두 2건 통과·0건 실패여도 성자는 각각 `ACCEPT`와 `HOLD`를 내린다. 지정된 시험 이름까지 맞아야 한다는 기준이 결과를 가른다. CHU 통합본의 공리 11·12 검사는 Lean 모델의 관찰을 검증하고, 이 실행 사례는 같은 수치를 어느 업무에 적용할지 검증한다. [판정 프로그램](https://github.com/gj3447/bhgman/blob/28d282be9467a98c868452a7350ba7b2a45cb43c/programs/check-report.json) · [통합본의 반례 검사](tests/test_lean_axioms.py)
+
 ## 실제 연결 지점
 
 - **USL 바인딩**: [`gj3447/USL/connections/chu/`](https://github.com/gj3447/USL/tree/master/connections/chu) — CHU·HSWM·USL 자원을
   고정 commit·SHA-256으로 결속하고, 위 관계를 USL 링크(하이퍼엣지)로 기록. 사용법: [USL `docs/CHU_CONNECTION.md`](https://github.com/gj3447/USL/blob/master/docs/CHU_CONNECTION.md).
-- **공통 에이전트 규칙**: 세 저장소의 `AGENTS.md`에 같은 `usl-workspace-linking` 블록.
+- **작업환경 연결 규칙**: CHU의 [소유 규칙](docs/agent-rules/OWNER.md)에 USL 작업환경의 범위·승인·도달성 조건이 있다.
 - **공통 라이선스**: 세 저장소 모두 AGPL-3.0-or-later 또는 별도 상용 라이선스, © Ra Gyeongjun ([LICENSING.md](LICENSING.md)).
 - **로컬 배치**: `~/CD/{CHU,HSWM,USL}`은 개발자의 한 작업공간 투영이다. 자원 정체성이나 통합 완료 증거가 아니며, 상대 링크는 그 배치에서만 해석된다.
 - **CHU OS 계획과의 연결**: [계획](https://github.com/gj3447/CHU_OS/blob/main/plan/CHU_OS_PLAN.md)의 T31(링크 추출)·T42(에이전트 포트)·T52(분산 백엔드)는 USL 바인딩과 HSWM 실행 경로를 재사용한다.
