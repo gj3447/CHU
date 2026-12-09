@@ -21,7 +21,7 @@ flowchart TB
   CHU -->|"개념적 포함 (USER_PRIMARY)"| WM
   USL -->|"하이퍼엣지 표기·저장소 간 바인딩"| CHU
   USL -->|"작업환경 연결 준비 조건"| HSWM
-  HSWM -->|"3대원칙 Lean 증명"| CHU
+  HSWM -->|"형식화한 계산 성질의 Lean 근거"| CHU
 ```
 
 ## 서로에게 무엇인가 (`SECONDARY_AI` 대응 — 각 저장소 자체 정의는 바꾸지 않음)
