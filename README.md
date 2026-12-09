@@ -32,6 +32,7 @@ PROM 보고서와 [역사적 상태](docs/STATUS.md)는 기존 연구를 보존�
 형식 이론의 source owner를 OS 저장소로 넘기지 않는다.
 
 [HSWM·USL 생태계](ECOSYSTEM.md)는 개념적 관계와 구현 연결을 구분한다.
+업무용 CHU에 비행기맨을 적용할 때 판단 기준을 어디에 두고 도구의 관측을 어떻게 읽는지는 [도메인 CHU의 성자·성령·성부](ECOSYSTEM.md#비행기맨을-업무-영역의-chu에-적용할-때)에서 확인할 수 있다.
 HOH Interface는 CHU_OS의 사람 인터페이스라는 기존 결정을 유지한다.
 
 ## 확인과 재현
